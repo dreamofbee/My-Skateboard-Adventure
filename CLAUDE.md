@@ -28,7 +28,7 @@ A browser game designed by Seren, age 7. She comes up with the ideas and you bui
 
 ## Game rules Seren has decided (keep these unless she changes them)
 
-- The hero is a little kitty called **Cat**, owned by a little girl.
+- The hero is a little kitty called **Cat**, owned by a little girl. Cat is **black and white**: white on the very tip of the tail, the belly, and half the head (drawn as the lower half/muzzle), green eyes.
 - Cat skates along, jumps over things in the way and collects stars.
 - **Three boards** (picked at the start):
   - **Penny board** (small, green) → the skate park.
