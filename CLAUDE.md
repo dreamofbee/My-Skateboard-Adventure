@@ -42,6 +42,7 @@ A browser game designed by Seren, age 7. She comes up with the ideas and you bui
 
 - **Cool tricks** on the skateboard: the cooler the trick, the more stars.
 - **Skate park: Practice or For Real.** In For Real you can get hurt, so be careful doing tricks (keep it gentle: check with Seren how).
+- **Kittens:** Cat can have kittens. Then she goes to the little girl's house, who helps look after them (but Cat can choose not to). Kittens ride along on journeys in a basket on Cat's back, covered with a little cloth. Keep the kittens safe; you can go on as many journeys as you like.
 
 ## Making and checking a change
 
