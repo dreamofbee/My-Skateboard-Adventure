@@ -8,7 +8,7 @@ A browser game designed by Seren, age 7. She comes up with the ideas and you bui
 - After every change, tell her what she can now see and do in the game. Leave out code words like "function" or "variable".
 - Her ideas often arrive through speech-to-text, so words can come out wrong (for example "Press enter. Enter." tacked on the end). Work out the most likely meaning, build it, and then say what you guessed so she can correct you.
 - If an idea is really unclear, ask one simple question, ideally with 2–4 choices to pick from.
-- Keep it gentle. Nobody ever gets hurt. When Cat bumps into something she tumbles off, goes a bit dizzy, and hops back on. No scary details.
+- Keep it gentle. Nobody gets badly hurt: the worst is a little bump and a plaster. When Cat bumps into something she tumbles off, goes a bit dizzy, and hops back on. No scary details.
 - Seren is in charge of the design. If one of her ideas would make the game very hard, build it her way, then point out kindly that it might be hard and offer an easier version.
 - Add one feature at a time, each as its own pull request that a grown-up can play and merge.
 
@@ -21,6 +21,7 @@ A browser game designed by Seren, age 7. She comes up with the ideas and you bui
 - `board` is `penny`, `skate` or `long` (see `BOARDS`: length, colour, speed). `trip` is `park`, `journey` or `worlds` (see `TRIPS`: which worlds, and how long each one, `SEG`). `worldAt(d)` says which world a spot on the road is in.
 - `WORLDS` holds each world's name, sky, ground colours and obstacle kinds; `SCENE[world]()` draws its background. A welcome sign stands where each new world starts.
 - Obstacles live in `obs[]` (sizes in `SIZE`, drawn by `drawObs()`). A `ramp` is ridden, not bumped: Cat rides up it and gets launched high, with an arc of stars above it. Stars live in `stars[]`. `spawn()` places both ahead of Cat.
+- Tricks: tapping while in the air sets `cat.trick` (`n` = 1 Kickflip, 2 360 Spin, 3 Super Backflip, from `TRK`; each needs `TT` seconds). `land()` gives the stars, or, if the trick wasn't finished, a bump and plaster in For real (`real`) or "Nearly!" in Practice.
 - Bumping sets `cat.fall` (a short dizzy tumble). The big message in the middle is `say(text, seconds)`.
 - Use the Fredoka font and keep the bright picture-book style.
 
@@ -33,6 +34,8 @@ A browser game designed by Seren, age 7. She comes up with the ideas and you bui
   - **Standard skateboard** (pink) → you choose: the skate park or a long journey (through the town).
   - **Longboard** (long, blue, a bit faster) → loads of worlds: town, beach, forest, snowy mountains.
 - **Skate park:** big ramps launch Cat up high to grab stars in the sky. Also cones and rails to jump.
+- **Tricks:** tap again in the air. 1 tap = Kickflip (+2 stars), 2 taps = 360 Spin (+5), 3 taps = Super Backflip (+10). The cooler the trick, the more stars. Big ramps give enough air for all 3.
+- **Skate park: Practice or For real** (picked before the park). For real: landing before the trick is finished = a little bump and a plaster 🩹 that stays on for the trip (Seren said "you can get hurt"; kept gentle). Practice: "Nearly! Keep practising".
 - Every trip ends at home with the little girl.
 - **How you win:** skate all the way home to the little girl. She waves and there's a heart.
 - Bumping into something: Cat tumbles off, gets dizzy for a moment, and hops back on. You don't lose stars.
@@ -40,9 +43,8 @@ A browser game designed by Seren, age 7. She comes up with the ideas and you bui
 
 ## Ideas Seren wants next (not built yet)
 
-- **Cool tricks** on the skateboard: the cooler the trick, the more stars.
-- **Skate park: Practice or For Real.** In For Real you can get hurt, so be careful doing tricks (keep it gentle: check with Seren how).
 - **Kittens:** Cat can have kittens. Then she goes to the little girl's house, who helps look after them (but Cat can choose not to). Kittens ride along on journeys in a basket on Cat's back, covered with a little cloth. Keep the kittens safe; you can go on as many journeys as you like.
+- **Home:** once you get home, choose to go in the house or go on another adventure. You can explore the house when you first go in.
 
 ## Making and checking a change
 

@@ -50,6 +50,8 @@ h1 span{color:var(--pink)}
 <button class="btn" data-b="long">🏄 Longboard<small>loads of worlds</small></button></div></div>
 <div class="step" id="tripS" hidden><h2>🛹 Where shall Cat go?</h2><div class="pick">
 <button class="btn" data-t="park">🏞️ Skate park</button><button class="btn" data-t="journey">🗺️ Long journey</button></div></div>
+<div class="step" id="realS" hidden><h2>🏞️ Practice or for real?</h2><div class="pick">
+<button class="btn" data-r="0">🧸 Practice<small>no bumps from tricks</small></button><button class="btn" data-r="1">🔥 For real<small>be careful doing tricks!</small></button></div></div>
 </div>
 <div class="over" id="winO" hidden><h2>🏠 Cat is home! 💖</h2><p id="winT"></p><button class="btn" id="again">Play again</button></div>
 <div class="over" id="pauseO" hidden><h2>⏸️ Paused</h2><p>Tap or press P to keep skating</p></div>
@@ -59,6 +61,8 @@ h1 span{color:var(--pink)}
 <li>Tap the game, press <b>Space</b> or the <b>Jump</b> button to jump.</li>
 <li>First pick a board! The <b>penny board</b> goes to the skate park. The <b>skateboard</b> lets you pick the skate park or a long journey. The <b>longboard</b> takes you through loads of worlds: the town, the beach, the forest and the snowy mountains.</li>
 <li>At the skate park, ride up the ramps to fly really high and grab the stars up in the sky!</li>
+<li><b>Cool tricks:</b> while Cat is in the air, tap again to do a trick! Tap once for a <b>Kickflip</b> (+2 ⭐), twice for a <b>360 Spin</b> (+5 ⭐), three times for a <b>Super Backflip</b> (+10 ⭐). The cooler the trick, the more stars! Big ramps give you time for the coolest tricks.</li>
+<li>At the skate park you pick <b>Practice</b> or <b>For real</b>. In For real, if Cat lands before her trick is finished she gets a little bump and a plaster 🩹, so be careful! In Practice she just tries again.</li>
 <li>Jump over the things in the way. If Cat bumps one, she tumbles off, then hops back on. Nobody gets hurt!</li>
 <li>Collect the shiny ⭐ stars.</li>
 <li>At the end of every trip, skate all the way to the house to get home to the little girl and win!</li>
@@ -68,7 +72,7 @@ h1 span{color:var(--pink)}
 <script>
 const cv=document.getElementById('c'),cx=cv.getContext('2d'),$=id=>document.getElementById(id);
 const W=800,H=400,G=330,LX=150,SPD=240,GRAV=1900,JV=-760;
-let mode='start',board='skate',trip='journey',LEN=9000,SEG=9000,dist,cat,obs,stars,pops,starN,bumps,nextOb,nextSt,wNow,last=0,t=0,msg='',msgT=0;
+let real=false,mode='start',board='skate',trip='journey',LEN=9000,SEG=9000,dist,cat,obs,stars,pops,starN,bumps,nextOb,nextSt,wNow,last=0,t=0,msg='',msgT=0;
 // the boards Seren picked: w = length, c = colour, sp = speed
 const BOARDS={penny:{w:50,c:'#3ddc97',sp:230},skate:{w:68,c:'#ff6fa8',sp:240},long:{w:100,c:'#4d96ff',sp:265}};
 // trips: which worlds you skate through, and how long each one is
@@ -80,11 +84,18 @@ const WORLDS={
  snow:{name:'the snowy mountains',e:'🏔️',sky:['#a9c8ff','#f2f7ff'],gr:'#f4f8ff',ln:'#d9e4f5',ed:'#ffffff',kinds:['snowman','snowball','ice']},
  park:{name:'the skate park',e:'🛹',sky:['#8fd3ff','#ffe8f3'],gr:'#c9ced6',ln:'#b3b9c3',ed:'#ff9fc8',kinds:['ramp','cone','rail','ramp']}};
 const SIZE={cone:[34,42],box:[46,40],bin:[40,54],castle:[48,44],bucket:[32,34],ball:[38,38],log:[64,30],mush:[38,42],stump:[42,36],snowman:[42,60],snowball:[38,36],ice:[46,38],rail:[84,30],ramp:[110,40]};
+const TRK=[,{n:'Kickflip',p:2},{n:'360 Spin',p:5},{n:'Super Backflip',p:10}],TT=.3; // tricks: the cooler, the more stars
 const worldAt=d=>TRIPS[trip].w[Math.min(Math.max(0,Math.floor(d/SEG)),TRIPS[trip].w.length-1)];
 function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;cx.setTransform(cv.width/W,0,0,cv.height/H,0,0)}
-function reset(){SEG=TRIPS[trip].seg;LEN=SEG*TRIPS[trip].w.length;wNow=worldAt(0);dist=0;cat={y:G,vy:0,air:false,fall:0,spin:0};obs=[];stars=[];pops=[];starN=0;bumps=0;nextOb=500;nextSt=300;msg='';msgT=0}
+function reset(){SEG=TRIPS[trip].seg;LEN=SEG*TRIPS[trip].w.length;wNow=worldAt(0);dist=0;cat={y:G,vy:0,air:false,fall:0,trick:null,plaster:false};obs=[];stars=[];pops=[];starN=0;bumps=0;nextOb=500;nextSt=300;msg='';msgT=0}
 function say(s,sec=2){msg=s;msgT=sec}
-function jump(){if(mode!=='run'||cat.fall>0||cat.air)return;cat.vy=JV;cat.air=true}
+function jump(){if(mode!=='run'||cat.fall>0)return;
+  if(cat.air){const k=cat.trick;if(!k)cat.trick={n:1,t:TT,e:0};else if(k.n<3){k.n++;k.t+=TT;k.e=0}return}
+  cat.vy=JV;cat.air=true}
+function land(){const k=cat.trick;cat.trick=null;if(!k)return;
+  if(k.t<=0){const r=TRK[k.n];starN+=r.p;pops.push({x:dist+LX,y:cat.y-90,t:0,txt:'+'+r.p});say(`${r.n}! +${r.p} ⭐`,1.3)}
+  else if(real){cat.fall=1.4;cat.plaster=true;say('Ouch, a little bump! Cat gets a plaster 🩹',1.6)}
+  else say('Nearly! Keep practising 💪',1.2)}
 function spawn(){
   if(dist+W>nextOb&&nextOb<LEN-500){const ks=WORLDS[worldAt(nextOb-LX)].kinds,k=ks[Math.random()*ks.length|0];
     if(Math.abs((nextOb-LX)%SEG)<200&&nextOb>SEG){nextOb+=250;return} // keep the world signs clear
@@ -104,10 +115,10 @@ function update(dt){
   for(const o of obs){if(o.k!=='ramp')continue;const p=dist+LX-o.x;
     if(!cat.air&&cat.fall<=0&&p>0&&p<o.w){cat.y=G-p/o.w*o.h;o.ride=1}
     else if(o.ride===1&&p>=o.w){o.ride=2;cat.vy=JV*1.3;cat.air=true;say('Wheee! 🚀',1)}}
-  if(cat.air){cat.vy+=GRAV*dt;cat.y+=cat.vy*dt;if(cat.y>=G){cat.y=G;cat.vy=0;cat.air=false}}
+  if(cat.air){if(cat.trick){cat.trick.t-=dt;cat.trick.e+=dt}cat.vy+=GRAV*dt;cat.y+=cat.vy*dt;if(cat.y>=G){cat.y=G;cat.vy=0;cat.air=false;land()}}
   spawn();
   const cx0=dist+LX-22,cx1=dist+LX+22;
-  for(const o of obs){if(o.hit||o.k==='ramp')continue;if(cx1>o.x&&cx0<o.x+o.w&&cat.y>G-o.h+6){o.hit=true;bumps++;cat.fall=1.1;cat.air=false;cat.y=G;say('Oopsie! Cat tumbled off! 🙀',1.2)}}
+  for(const o of obs){if(o.hit||o.k==='ramp')continue;if(cx1>o.x&&cx0<o.x+o.w&&cat.y>G-o.h+6){o.hit=true;bumps++;cat.fall=1.1;cat.air=false;cat.trick=null;cat.y=G;say('Oopsie! Cat tumbled off! 🙀',1.2)}}
   for(const s of stars){if(s.got)continue;if(Math.abs(s.x-(dist+LX))<34&&Math.abs(s.y-(cat.y-35))<44){s.got=true;starN++;pops.push({x:s.x,y:s.y,t:0})}}
   pops.forEach(p=>p.t+=dt);pops=pops.filter(p=>p.t<.6);
   obs=obs.filter(o=>o.x>dist-100);stars=stars.filter(s=>s.x>dist-100&&!s.got);
@@ -177,7 +188,11 @@ function drawCat(){
   if(mode==='home'){x=LX+Math.min(cat.homeT,1)*30}
   // skateboard
   const fell=cat.fall>0,bx=fell?x+40:x,by=fell?G:y;
+  const k=cat.air&&cat.trick,f=k?Math.min(k.e/TT,1):0;
+  cx.save();if(k&&k.n>1){cx.translate(x,y-35);if(k.n===2)cx.scale(Math.cos(f*Math.PI*2)||.01,1);else cx.rotate(-f*Math.PI*2);cx.translate(-x,-(y-35))}
+  if(k&&k.n===1){cx.save();cx.translate(bx,by-12);cx.scale(1,Math.cos(f*Math.PI*2));cx.translate(-bx,-(by-12))}
   const bd=BOARDS[board],hw=bd.w/2;rr(bx-hw,by-16,bd.w,8,4,bd.c);if(board==='long'){cx.fillStyle='#fff8';cx.fillRect(bx-hw+10,by-14,bd.w-20,3)}for(const wx of[-hw+12,hw-12]){circ(bx+wx,by-4,6,'#333');circ(bx+wx,by-4,2,'#ccc')}
+  if(k&&k.n===1)cx.restore();
   cx.save();
   if(fell){cx.translate(x-20,G);cx.rotate(-.25)}else{cx.translate(x,y-16);if(!cat.air)cx.translate(0,Math.sin(t*14)*1.2);const r=obs.find(o=>o.k==='ramp'&&o.ride===1&&dist+LX-o.x<o.w);if(r)cx.rotate(-Math.atan2(r.h,r.w)*1.3)}
   const o='#ffa94d',d='#e8842a';
@@ -192,7 +207,8 @@ function drawCat(){
   if(fell){cx.strokeStyle='#1d2b4a';cx.lineWidth=1.5;for(const ex of[20,31]){cx.beginPath();for(let a=0;a<12;a+=.5)cx.lineTo(ex+Math.cos(a+t*8)*a*.35,-48+Math.sin(a+t*8)*a*.35);cx.stroke()}}
   else{circ(20,-48,3,'#1d2b4a');circ(31,-48,3,'#1d2b4a');circ(21,-49,1,'#fff');circ(32,-49,1,'#fff')}
   circ(36,-42,2.5,'#ff6fa8');cx.strokeStyle='#1d2b4a';cx.lineWidth=1;cx.beginPath();cx.moveTo(36,-40);cx.lineTo(48,-42);cx.moveTo(36,-39);cx.lineTo(48,-36);cx.stroke();
-  cx.restore();
+  if(cat.plaster){cx.save();cx.translate(16,-60);cx.rotate(-.5);rr(-9,-4,18,8,3,'#ffd9b0');cx.fillStyle='#e8b07a';cx.fillRect(-2,-2,4,4);cx.restore()}
+  cx.restore();cx.restore();
   if(fell)for(let i=0;i<3;i++){const a=t*4+i*2.1;drawStar(x-10+Math.cos(a)*26,G-60+Math.sin(a)*8,7,'#ffe066')}
   if(mode==='home'&&cat.homeT>.8){cx.font='28px sans-serif';cx.textAlign='center';cx.fillText('💖',x+60,G-110-Math.sin(t*4)*6)}
 }
@@ -200,7 +216,7 @@ function draw(){
   drawBg();drawHome();
   for(const o of obs)if(o.x-dist<W+20)drawObs(o);
   for(const s of stars)if(s.x-dist<W+20)drawStar(s.x-dist,s.y+Math.sin(t*3+s.x)*4,15,'#ffe066');
-  for(const p of pops){cx.globalAlpha=1-p.t/.6;cx.fillStyle='#e6a800';cx.font='bold 22px Fredoka,sans-serif';cx.textAlign='center';cx.fillText('+1',p.x-dist,p.y-p.t*50);cx.globalAlpha=1}
+  for(const p of pops){cx.globalAlpha=1-p.t/.6;cx.fillStyle='#e6a800';cx.font='bold 22px Fredoka,sans-serif';cx.textAlign='center';cx.fillText(p.txt||'+1',p.x-dist,p.y-p.t*50);cx.globalAlpha=1}
   drawCat();
   // top bar: stars and the road home
   rr(12,12,130,40,20,'#fffc');drawStar(36,32,12,'#ffe066');cx.fillStyle='#1d2b4a';cx.font='bold 24px Fredoka,sans-serif';cx.textAlign='left';cx.fillText(starN,56,41);
@@ -208,9 +224,10 @@ function draw(){
   if(msgT>0){cx.font='bold 28px Fredoka,sans-serif';cx.textAlign='center';cx.lineWidth=6;cx.strokeStyle='#fff';cx.strokeText(msg,W/2,110);cx.fillStyle='#1d2b4a';cx.fillText(msg,W/2,110)}
 }
 function loop(ts){const dt=Math.min((ts-last)/1000||0,.05);last=ts;if(mode!=='pause')update(dt);draw();requestAnimationFrame(loop)}
-function start(tp){trip=tp;reset();mode='run';$('startO').hidden=true;$('winO').hidden=true;say(`Off to ${WORLDS[TRIPS[trip].w[0]].name}! 🛹`,1.8)}
-function menu(){mode='start';reset();$('winO').hidden=true;$('startO').hidden=false;$('boardS').hidden=false;$('tripS').hidden=true}
+function start(tp){if(tp==='park'){$('boardS').hidden=true;$('tripS').hidden=true;$('realS').hidden=false;return}if(tp==='go-park')tp='park';else real=false;trip=tp;reset();mode='run';$('startO').hidden=true;$('winO').hidden=true;say(`Off to ${WORLDS[TRIPS[trip].w[0]].name}! 🛹`,1.8)}
+function menu(){mode='start';reset();$('winO').hidden=true;$('startO').hidden=false;$('boardS').hidden=false;$('tripS').hidden=true;$('realS').hidden=true}
 document.querySelectorAll('[data-b]').forEach(b=>b.onclick=e=>{e.stopPropagation();board=b.dataset.b;if(board==='penny')start('park');else if(board==='long')start('worlds');else{$('boardS').hidden=true;$('tripS').hidden=false}});
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=e=>{e.stopPropagation();real=b.dataset.r==='1';$('realS').hidden=true;start('go-park')});
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=e=>{e.stopPropagation();start(b.dataset.t)});
 function pause(){if(mode==='run'){mode='pause';$('pauseO').hidden=false}else if(mode==='pause'){mode='run';$('pauseO').hidden=true}}
 $('again').onclick=e=>{e.stopPropagation();menu()};

@@ -11,6 +11,7 @@ Open `index.html` in any web browser (double-click it). No installing needed.
 - Tap, click or press **Space** to jump.
 - Pick a board: penny board, skateboard or longboard.
 - Jump over things in the way, ride the ramps at the skate park, and collect the stars.
+- Tap again in the air for cool tricks: the cooler the trick, the more stars!
 - Reach the house at the end to win.
 - Press **P** to pause.
 
