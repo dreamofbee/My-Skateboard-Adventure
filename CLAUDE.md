@@ -36,7 +36,7 @@ A browser game designed by Seren, age 7. She comes up with the ideas and you bui
   - **Longboard** (long, blue, a bit faster) → loads of worlds: town, beach, forest, snowy mountains.
 - **Skate park:** big ramps launch Cat up high to grab stars in the sky. Also cones and rails to jump.
 - **Tricks:** tap again in the air. 1 tap = Kickflip (+2 stars), 2 taps = 360 Spin (+5), 3 taps = Super Backflip (+10). The cooler the trick, the more stars. Big ramps give enough air for all 3.
-- **Skate park: Practice or For real** (picked before the park). For real: landing before the trick is finished = a little bump and a plaster 🩹 that stays on for the trip (Seren said "you can get hurt"; kept gentle). If the kittens are along, they get hurt too: they all get plasters (`cat.kp`). Practice: "Nearly! Keep practising".
+- **Skate park: Practice or For real** (picked before the park). For real: landing before the trick is finished = a little bump and a plaster 🩹 that stays on for the trip (Seren said "you can get hurt"; kept gentle). If the kittens are along, they are safe but get a dizzy tumble with stars while Cat is hurt (`cat.kd`; Seren's choice, no plasters for kittens). Practice: "Nearly! Keep practising".
 - Every trip ends at home with the little girl.
 - **How you win:** skate all the way home to the little girl. She waves and there's a heart.
 - **Home:** when you get home, choose 🏠 Go inside or 🛹 Another adventure. The house can also be reached from the start screen. Inside there are 4 rooms (◀ ▶ to move): living room (kittens' bed, the girl, sofa), kitchen (food bowl, fridge milk, cooker), dining room (picture, chair, cake) and bedroom (Cat's own cute little sleeping basket, the girl's bouncy bed, toy box). Tap things to explore.
