@@ -77,6 +77,7 @@ h1 span{color:var(--pink)}
 <li>When Cat gets home, you can <b>go inside</b> the little girl's house or go on <b>another adventure</b>. You can also go to the house from the start screen.</li>
 <li>Inside the house, use the ◀ ▶ arrows to go to the <b>living room</b>, <b>kitchen</b>, <b>dining room</b> and <b>bedroom</b>. Tap things to explore! In the bedroom Cat has her own cute little basket to sleep in. 💤</li>
 <li>In the house, Cat can <b>have kittens</b> whenever you want! The little girl helps look after them. When you go on an adventure you can take them along, or leave them safe with the little girl. Baby kittens ride in a basket on Cat's back with a little cloth on top.</li>
+<li>Cat can have up to <b>20 kittens</b>!</li>
 <li>Press <b>Grow up</b> whenever you like! If you have more kittens after the first ones grew up, those new babies can only grow up after Cat has been on one adventure (a journey or the skate park). Big kittens get their own little skateboard, the same kind as Cat's, and skate along behind her, jumping when she jumps. 🛹</li>
 <li>Press <b>P</b> or the Pause button to pause.</li>
 </ul></div>
@@ -100,8 +101,8 @@ const TRK=[,{n:'Kickflip',p:2},{n:'360 Spin',p:5},{n:'Super Backflip',p:10}],TT=
 try{kits=+localStorage.getItem('skatecat-kittens')||0;big=Math.min(kits,+localStorage.getItem('skatecat-grown')||0);wait=localStorage.getItem('skatecat-wait')==='1'}catch(e){}
 function saveK(){try{localStorage.setItem('skatecat-kittens',kits);localStorage.setItem('skatecat-grown',big);localStorage.setItem('skatecat-wait',wait?'1':'0')}catch(e){}}
 // grown-up kittens skate behind Cat and copy her jumps, using her path in hist
-const kGap=i=>Math.min(45,130/big)*(i+1),histY=g=>{const d=dist-g;for(let i=hist.length-1;i>=0;i--)if(hist[i].d<=d)return hist[i].y;return G};
-const KCOL=['#ffa94d','#b8b8c8','#fff1dc','#5a5a6a','#ffd08a','#e8e8e8'];
+const kGap=i=>Math.min(45,Math.max(16,130/big))*(i+1),histY=g=>{const d=dist-g;for(let i=hist.length-1;i>=0;i--)if(hist[i].d<=d)return hist[i].y;return G};
+const KMAX=20,KCOL=['#ffa94d','#b8b8c8','#fff1dc','#5a5a6a','#ffd08a','#e8e8e8','#c98b4a','#ffcfa8'],kc=i=>KCOL[i%KCOL.length];
 let rm=0,sleepT=0;const RNAMES=['Living room','Kitchen','Dining room','Bedroom'],REMO=['🛋️','🍳','🍽️','🛏️'];
 const worldAt=d=>TRIPS[trip].w[Math.min(Math.max(0,Math.floor(d/SEG)),TRIPS[trip].w.length-1)];
 function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;cx.setTransform(cv.width/W,0,0,cv.height/H,0,0)}
@@ -230,7 +231,7 @@ function drawCat(){
   else{circ(20,-48,3,'#1d2b4a');circ(31,-48,3,'#1d2b4a');circ(21,-49,1,'#fff');circ(32,-49,1,'#fff')}
   circ(36,-42,2.5,'#ff6fa8');cx.strokeStyle='#1d2b4a';cx.lineWidth=1;cx.beginPath();cx.moveTo(36,-40);cx.lineTo(48,-42);cx.moveTo(36,-39);cx.lineTo(48,-36);cx.stroke();
   if(takeKits&&kits>big&&!inH){rr(-26,-64,28,30,5,'#c98b4a');cx.strokeStyle='#a46a32';cx.lineWidth=2;for(let i=1;i<4;i++){cx.beginPath();cx.moveTo(-26,-64+i*7.5);cx.lineTo(2,-64+i*7.5);cx.stroke()}
-    for(let i=0;i<Math.min(kits-big,3);i++){const kx=-20+i*9;cx.fillStyle=KCOL[big+i];cx.beginPath();cx.moveTo(kx-3,-66);cx.lineTo(kx,-73);cx.lineTo(kx+3,-66);cx.fill()}
+    for(let i=0;i<Math.min(kits-big,3);i++){const kx=-20+i*9;cx.fillStyle=kc(big+i);cx.beginPath();cx.moveTo(kx-3,-66);cx.lineTo(kx,-73);cx.lineTo(kx+3,-66);cx.fill()}
     rr(-29,-70,34,9,4,'#ff9fc8');cx.fillStyle='#fff';for(let i=0;i<4;i++)cx.fillRect(-26+i*8,-68,4,4)}
   if(cat.plaster){cx.save();cx.translate(16,-60);cx.rotate(-.5);rr(-9,-4,18,8,3,'#ffd9b0');cx.fillStyle='#e8b07a';cx.fillRect(-2,-2,4,4);cx.restore()}
   cx.restore();cx.restore();
@@ -246,8 +247,8 @@ const ROOMS=[
  {wall:'#ffe3ee',dot:'#ffd0e2',girl:480,spots:[{x:340,o:230,s:()=>kits>big?'Cat cuddles her baby kittens 💕':big?'The big kittens are playing on their skateboards! 🛹':'The kittens\' bed. It\'s empty for now!'},{x:480,o:420,s:()=>'The little girl gives Cat a big cuddle 💖'},{x:650,o:590,s:()=>'Boing! Cat bounces on the sofa 🛋️'}],
   draw(){win(60);cx.fillStyle='#b98cff';cx.beginPath();cx.ellipse(400,G+30,230,26,0,0,7);cx.fill();
    cx.fillStyle='#ff9fc8';cx.beginPath();cx.ellipse(340,G+4,62,22,0,0,7);cx.fill();cx.fillStyle='#ffd0e2';cx.beginPath();cx.ellipse(340,G,48,13,0,0,7);cx.fill();
-   for(let i=big;i<kits;i++){const j=i-big;drawKitten(300+(j%3)*30+(j>2?15:0),G+4-(j>2?14:0),KCOL[i],.9)}
-   for(let i=0;i<big;i++)kitBoard(600+(i%3)*48+(i>2?24:0),G+40-(i>2?18:0),KCOL[i]);
+   for(let i=big;i<Math.min(kits,big+6);i++){const j=i-big;drawKitten(300+(j%3)*30+(j>2?15:0),G+4-(j>2?14:0),kc(i),.9)}if(kits-big>6)tag(`+${kits-big-6}`,395,G-30)
+   for(let i=0;i<Math.min(big,6);i++)kitBoard(600+(i%3)*48+(i>2?24:0),G+40-(i>2?18:0),kc(i));if(big>6)tag(`+${big-6}`,760,G+10);
    rr(570,G-110,180,70,20,'#4d96ff');rr(555,G-60,210,50,16,'#3a7fe0');rr(545,G-85,34,80,14,'#3a7fe0');rr(741,G-85,34,80,14,'#3a7fe0');rr(600,G-90,50,34,10,'#ffd23f')}},
  {wall:'#e3f6ff',dot:'#cdeeff',girl:600,spots:[{x:150,o:110,s:()=>'Yum! Cat eats some fishy biscuits 🐟'},{x:330,o:270,s:()=>'Cat gets a little bowl of milk from the fridge 🥛'},{x:500,o:440,s:()=>'Something yummy is cooking! 🍲'}],
   draw(){for(let i=0;i<8;i++)for(let j=0;j<3;j++)rr(380+i*50,70+j*40,46,36,3,(i+j)%2?'#fff':'#bfe8ff');
@@ -270,6 +271,7 @@ const ROOMS=[
    cx.fillStyle='#c98b4a';cx.beginPath();cx.ellipse(150,G,70,30,0,0,Math.PI);cx.fill();rr(80,G-16,140,18,9,'#c98b4a');cx.strokeStyle='#a46a32';cx.lineWidth=2;for(let i=0;i<6;i++){cx.beginPath();cx.moveTo(90+i*22,G-14);cx.lineTo(90+i*22,G+20);cx.stroke()}
    cx.fillStyle='#ffd0e2';cx.beginPath();cx.ellipse(150,G-12,58,10,0,0,7);cx.fill();circ(84,G-14,9,'#ff6fa8');circ(98,G-14,6,'#ff6fa8');circ(70,G-14,6,'#ff6fa8')}}];
 function win(x){rr(x,60,180,130,10,'#fff');rr(x+10,70,160,110,6,'#8fd3ff');circ(x+140,100,16,'#ffe066');circ(x+50,120,14,'#fff');circ(x+68,114,17,'#fff');circ(x+86,120,14,'#fff');cx.fillStyle='#fff';cx.fillRect(x+87,70,6,110);cx.fillRect(x+10,122,160,6);rr(x-8,52,26,150,8,'#ff9fc8');rr(x+162,52,26,150,8,'#ff9fc8')}
+function tag(t,x,y){rr(x-22,y-14,44,24,12,'#fff');cx.fillStyle='#1d2b4a';cx.font='bold 16px Fredoka,sans-serif';cx.textAlign='center';cx.fillText(t,x,y+4)}
 function kitBoard(x,y,c,pl){const bd=BOARDS[board],w=bd.w*.55;rr(x-w/2,y-10,w,6,3,bd.c);circ(x-w/2+7,y-3,4,'#333');circ(x+w/2-7,y-3,4,'#333');if(pl){cx.save();cx.translate(x,y);cx.rotate(-.3);cx.translate(-x,-y)}drawKitten(x-2,y-10,c,1,pl);if(pl)cx.restore()}
 function drawRoom(){const R=ROOMS[rm];
   cx.fillStyle=R.wall;cx.fillRect(0,0,W,H);for(let i=0;i<14;i++)for(let j=0;j<6;j++)circ(30+i*60+(j%2)*30,30+j*50,5,R.dot);
@@ -283,7 +285,7 @@ function draw(){
   for(const o of obs)if(o.x-dist<W+20)drawObs(o);
   for(const s of stars)if(s.x-dist<W+20)drawStar(s.x-dist,s.y+Math.sin(t*3+s.x)*4,15,'#ffe066');
   for(const p of pops){cx.globalAlpha=1-p.t/.6;cx.fillStyle='#e6a800';cx.font='bold 22px Fredoka,sans-serif';cx.textAlign='center';cx.fillText(p.txt||'+1',p.x-dist,p.y-p.t*50);cx.globalAlpha=1}
-  if(takeKits&&big)for(let i=big-1;i>=0;i--){const g=kGap(i);kitBoard(LX-g,cat.fall>0?G:histY(g),KCOL[i],cat.kd&&cat.fall>0)}
+  if(takeKits&&big)for(let i=big-1;i>=0;i--){const g=kGap(i);kitBoard(LX-g,cat.fall>0?G:histY(g),kc(i),cat.kd&&cat.fall>0)}
   drawCat();
   // top bar: stars and the road home
   rr(12,12,130,40,20,'#fffc');drawStar(36,32,12,'#ffe066');cx.fillStyle='#1d2b4a';cx.font='bold 24px Fredoka,sans-serif';cx.textAlign='left';cx.fillText(starN,56,41);
@@ -294,7 +296,7 @@ function loop(ts){const dt=Math.min((ts-last)/1000||0,.05);last=ts;if(mode!=='pa
 function start(tp){if(tp==='park'){$('boardS').hidden=true;$('tripS').hidden=true;$('realS').hidden=false;return}if(tp==='go-park')tp='park';else real=false;if(!kits)takeKits=false;trip=tp;reset();mode='run';$('startO').hidden=true;$('winO').hidden=true;say(`Off to ${WORLDS[TRIPS[trip].w[0]].name}! 🛹`,1.8)}
 function menu(){mode='start';reset();$('winO').hidden=true;$('hbar').hidden=true;$('prevR').hidden=$('nextR').hidden=true;$('startO').hidden=false;$('boardS').hidden=!!kits;$('kitS').hidden=!kits;$('tripS').hidden=true;$('realS').hidden=true}
 function house(){hb();mode='house';rm=0;hx=htx=200;sleepT=0;hGo=null;$('winO').hidden=true;$('startO').hidden=true;$('hbar').hidden=false;$('prevR').hidden=$('nextR').hidden=false;say(kits?'Home with the kittens! 🐱':'Welcome home! Tap things to explore 🏠',2.4)}
-function haveKits(){if(rm!==0){goRoom(-rm)}if(kits>=6){say('Cat has lots of kittens already! 🐱',2);return}const n=Math.min(6-kits,1+(Math.random()*3|0));if(big>0)wait=true;kits+=n;saveK();hb();htx=230;say(`Cat had ${n} little kitten${n>1?'s':''}! The girl helps look after them 💖`,3)}
+function haveKits(){if(rm!==0){goRoom(-rm)}if(kits>=KMAX){say('20 kittens! That\'s the most Cat can have 🐱',2.4);return}const n=Math.min(KMAX-kits,1+(Math.random()*3|0));if(big>0)wait=true;kits+=n;saveK();hb();htx=230;say(`Cat had ${n} little kitten${n>1?'s':''}! The girl helps look after them 💖`,3)}
 function houseTap(e){const r=cv.getBoundingClientRect(),wx=(e.clientX-r.left)/r.width*W;const sp=ROOMS[rm].spots;let b=sp[0];for(const p of sp)if(Math.abs(p.x-wx)<Math.abs(b.x-wx))b=p;htx=b.o;hGo=b;sleepT=0}
 function goRoom(d){rm=(rm+d+ROOMS.length)%ROOMS.length;hGo=null;sleepT=0;hx=htx=d>0?60:740;say(`${REMO[rm]} The ${RNAMES[rm].toLowerCase()}`,1.5)}
 $('toHouse').onclick=e=>{e.stopPropagation();house()};$('inB').onclick=e=>{e.stopPropagation();house()};
