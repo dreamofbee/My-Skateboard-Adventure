@@ -17,7 +17,8 @@ A browser game designed by Seren, age 7. She comes up with the ideas and you bui
 - Everything is in **one file: `index.html`**, with plain HTML, CSS and JavaScript drawn on a `<canvas>`. No build step, nothing to install. Keep it a single file.
 - The canvas works in a fixed 800×400 world (`W`, `H`), with the ground at `G=330`. Cat skates at `LX`. `dist` is how far along the road she is; the road is `LEN` long and the house is at the end.
 - The main loop is `loop()` → `update(dt)` → `draw()`.
-- `mode` is one of: `start` (picking a board), `run`, `pause`, `home` (reached the house).
+- `mode` is one of: `start` (picking a board), `run`, `pause`, `home` (reached the house), `house` (inside the little girl's house: `drawRoom()`, Cat walks to `htx`, tap spots in `SPOTS`).
+- `kits` = number of kittens (max 6, saved in localStorage `skatecat-kittens`). `takeKits` = they ride in the basket on Cat's back this trip.
 - `board` is `penny`, `skate` or `long` (see `BOARDS`: length, colour, speed). `trip` is `park`, `journey` or `worlds` (see `TRIPS`: which worlds, and how long each one, `SEG`). `worldAt(d)` says which world a spot on the road is in.
 - `WORLDS` holds each world's name, sky, ground colours and obstacle kinds; `SCENE[world]()` draws its background. A welcome sign stands where each new world starts.
 - Obstacles live in `obs[]` (sizes in `SIZE`, drawn by `drawObs()`). A `ramp` is ridden, not bumped: Cat rides up it and gets launched high, with an arc of stars above it. Stars live in `stars[]`. `spawn()` places both ahead of Cat.
@@ -38,13 +39,13 @@ A browser game designed by Seren, age 7. She comes up with the ideas and you bui
 - **Skate park: Practice or For real** (picked before the park). For real: landing before the trick is finished = a little bump and a plaster 🩹 that stays on for the trip (Seren said "you can get hurt"; kept gentle). Practice: "Nearly! Keep practising".
 - Every trip ends at home with the little girl.
 - **How you win:** skate all the way home to the little girl. She waves and there's a heart.
+- **Home:** when you get home, choose 🏠 Go inside or 🛹 Another adventure. The house can also be reached from the start screen. Inside, tap things to explore: food bowl, cat bed, the little girl (cuddle), the sofa.
+- **Kittens:** Cat has kittens inside the little girl's house, whenever you want (Have kittens button, 1–3 at a time, up to 6). The little girl helps look after them. Before an adventure you choose: take them in a basket on Cat's back with a little cloth on top, or leave them safe with the little girl. If Cat tumbles, the kittens stay safe in the basket.
 - Bumping into something: Cat tumbles off, gets dizzy for a moment, and hops back on. You don't lose stars.
 - There's a **Pause** button and the P key.
 
 ## Ideas Seren wants next (not built yet)
 
-- **Kittens:** Cat can have kittens. Then she goes to the little girl's house, who helps look after them (but Cat can choose not to). Kittens ride along on journeys in a basket on Cat's back, covered with a little cloth. Keep the kittens safe; you can go on as many journeys as you like.
-- **Home:** once you get home, choose to go in the house or go on another adventure. You can explore the house when you first go in.
 
 ## Making and checking a change
 

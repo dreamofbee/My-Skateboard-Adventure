@@ -32,6 +32,8 @@ h1 span{color:var(--pink)}
 .pick .btn{display:flex;flex-direction:column;align-items:center;line-height:1.15;padding:10px 18px}.pick .btn small{font-weight:400;font-size:.62em;opacity:.9}
 .over .step{display:flex;flex-direction:column;align-items:center;gap:12px}.over .step[hidden]{display:none}
 @media(max-width:600px){.over{gap:6px;padding:8px}.over .step{gap:6px}.over h2{font-size:18px}.over p{font-size:13px}.pick{gap:6px}.pick .btn{font-size:13px;padding:6px 10px;box-shadow:0 3px 0 #c2407a}.pick .btn small{display:none}}
+.hbar{position:absolute;left:0;right:0;top:12%;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.hbar[hidden]{display:none}
+@media(max-width:600px){.hbar{top:11%;gap:6px}.hbar .btn{font-size:12px;padding:4px 10px}}
 .card{background:var(--card);border-radius:20px;padding:14px 22px;margin-top:18px}
 .card h2{margin:0 0 6px;font-size:24px}
 .card ul{margin:0;padding-left:22px}
@@ -47,13 +49,17 @@ h1 span{color:var(--pink)}
 <div class="step" id="boardS"><h2>🐱 Pick Cat's board!</h2><div class="pick">
 <button class="btn" data-b="penny">🟢 Penny board<small>to the skate park</small></button>
 <button class="btn" data-b="skate">🛹 Skateboard<small>skate park or long journey</small></button>
-<button class="btn" data-b="long">🏄 Longboard<small>loads of worlds</small></button></div></div>
+<button class="btn" data-b="long">🏄 Longboard<small>loads of worlds</small></button></div>
+<button class="btn sm" id="toHouse">🏠 Go to the little girl's house</button></div>
+<div class="step" id="kitS" hidden><h2>🧺 Take the kittens?</h2><div class="pick">
+<button class="btn" data-k="1">🧺 Take them in the basket</button><button class="btn" data-k="0">👧 Leave them with the little girl</button></div></div>
 <div class="step" id="tripS" hidden><h2>🛹 Where shall Cat go?</h2><div class="pick">
 <button class="btn" data-t="park">🏞️ Skate park</button><button class="btn" data-t="journey">🗺️ Long journey</button></div></div>
 <div class="step" id="realS" hidden><h2>🏞️ Practice or for real?</h2><div class="pick">
 <button class="btn" data-r="0">🧸 Practice<small>no bumps from tricks</small></button><button class="btn" data-r="1">🔥 For real<small>be careful doing tricks!</small></button></div></div>
 </div>
-<div class="over" id="winO" hidden><h2>🏠 Cat is home! 💖</h2><p id="winT"></p><button class="btn" id="again">Play again</button></div>
+<div class="over" id="winO" hidden><h2>🏠 Cat is home! 💖</h2><p id="winT"></p><div class="pick"><button class="btn" id="inB">🏠 Go inside</button><button class="btn" id="again">🛹 Another adventure</button></div></div>
+<div class="hbar" id="hbar" hidden><button class="btn sm" id="kitB">🐱 Have kittens</button><button class="btn sm" id="advB">🛹 New adventure</button></div>
 <div class="over" id="pauseO" hidden><h2>⏸️ Paused</h2><p>Tap or press P to keep skating</p></div>
 </div></div>
 <div class="row"><button class="btn" id="jumpB">⬆️ Jump</button><button class="btn sm" id="pauseB">⏸️ Pause</button></div>
@@ -66,13 +72,16 @@ h1 span{color:var(--pink)}
 <li>Jump over the things in the way. If Cat bumps one, she tumbles off, then hops back on. Nobody gets hurt!</li>
 <li>Collect the shiny ⭐ stars.</li>
 <li>At the end of every trip, skate all the way to the house to get home to the little girl and win!</li>
+<li>When Cat gets home, you can <b>go inside</b> the little girl's house or go on <b>another adventure</b>. You can also go to the house from the start screen.</li>
+<li>Inside the house, tap things to explore: the food bowl, the cat bed, the little girl and the sofa.</li>
+<li>In the house, Cat can <b>have kittens</b> whenever you want! The little girl helps look after them. When you go on an adventure you can take them in a basket on Cat's back, with a little cloth on top, or leave them safe with the little girl.</li>
 <li>Press <b>P</b> or the Pause button to pause.</li>
 </ul></div>
 </div>
 <script>
 const cv=document.getElementById('c'),cx=cv.getContext('2d'),$=id=>document.getElementById(id);
 const W=800,H=400,G=330,LX=150,SPD=240,GRAV=1900,JV=-760;
-let real=false,mode='start',board='skate',trip='journey',LEN=9000,SEG=9000,dist,cat,obs,stars,pops,starN,bumps,nextOb,nextSt,wNow,last=0,t=0,msg='',msgT=0;
+let kits=0,takeKits=false,hx=200,htx=200,hGo=null,real=false,mode='start',board='skate',trip='journey',LEN=9000,SEG=9000,dist,cat,obs,stars,pops,starN,bumps,nextOb,nextSt,wNow,last=0,t=0,msg='',msgT=0;
 // the boards Seren picked: w = length, c = colour, sp = speed
 const BOARDS={penny:{w:50,c:'#3ddc97',sp:230},skate:{w:68,c:'#ff6fa8',sp:240},long:{w:100,c:'#4d96ff',sp:265}};
 // trips: which worlds you skate through, and how long each one is
@@ -85,6 +94,9 @@ const WORLDS={
  park:{name:'the skate park',e:'🛹',sky:['#8fd3ff','#ffe8f3'],gr:'#c9ced6',ln:'#b3b9c3',ed:'#ff9fc8',kinds:['ramp','cone','rail','ramp']}};
 const SIZE={cone:[34,42],box:[46,40],bin:[40,54],castle:[48,44],bucket:[32,34],ball:[38,38],log:[64,30],mush:[38,42],stump:[42,36],snowman:[42,60],snowball:[38,36],ice:[46,38],rail:[84,30],ramp:[110,40]};
 const TRK=[,{n:'Kickflip',p:2},{n:'360 Spin',p:5},{n:'Super Backflip',p:10}],TT=.3; // tricks: the cooler, the more stars
+try{kits=+localStorage.getItem('skatecat-kittens')||0}catch(e){}
+const KCOL=['#ffa94d','#b8b8c8','#fff1dc','#5a5a6a','#ffd08a','#e8e8e8'];
+const SPOTS=[{x:150,s:()=>'Yum! Cat eats some fishy biscuits 🐟'},{x:340,s:()=>kits?'Cat cuddles her kittens 💤':'A cosy cat bed. Zzz 💤'},{x:480,s:()=>'The little girl gives Cat a big cuddle 💖'},{x:650,s:()=>'Boing! Cat bounces on the sofa 🛋️'}];
 const worldAt=d=>TRIPS[trip].w[Math.min(Math.max(0,Math.floor(d/SEG)),TRIPS[trip].w.length-1)];
 function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;cx.setTransform(cv.width/W,0,0,cv.height/H,0,0)}
 function reset(){SEG=TRIPS[trip].seg;LEN=SEG*TRIPS[trip].w.length;wNow=worldAt(0);dist=0;cat={y:G,vy:0,air:false,fall:0,trick:null,plaster:false};obs=[];stars=[];pops=[];starN=0;bumps=0;nextOb=500;nextSt=300;msg='';msgT=0}
@@ -107,6 +119,7 @@ function spawn(){
 function update(dt){
   t+=dt;if(msgT>0)msgT-=dt;
   if(mode==='home'){cat.homeT+=dt;if(cat.homeT>1.6&&$('winO').hidden){$('winT').textContent=`${trip==='park'?'What a fun day at the skate park! ':trip==='worlds'?'What an adventure through loads of worlds! ':''}Cat collected ${starN} star${starN==1?'':'s'}! ⭐`;$('winO').hidden=false}return}
+  if(mode==='house'){const d=htx-hx;hx+=Math.sign(d)*Math.min(Math.abs(d),260*dt);if(hGo&&Math.abs(d)<2){say(hGo.s(),2.2);hGo=null}return}
   if(mode!=='run')return;
   let sp=BOARDS[board].sp;
   const w=worldAt(dist);if(w!==wNow){wNow=w;say(`Welcome to ${WORLDS[w].name}! ${WORLDS[w].e}`,2.2)}
@@ -118,7 +131,7 @@ function update(dt){
   if(cat.air){if(cat.trick){cat.trick.t-=dt;cat.trick.e+=dt}cat.vy+=GRAV*dt;cat.y+=cat.vy*dt;if(cat.y>=G){cat.y=G;cat.vy=0;cat.air=false;land()}}
   spawn();
   const cx0=dist+LX-22,cx1=dist+LX+22;
-  for(const o of obs){if(o.hit||o.k==='ramp')continue;if(cx1>o.x&&cx0<o.x+o.w&&cat.y>G-o.h+6){o.hit=true;bumps++;cat.fall=1.1;cat.air=false;cat.trick=null;cat.y=G;say('Oopsie! Cat tumbled off! 🙀',1.2)}}
+  for(const o of obs){if(o.hit||o.k==='ramp')continue;if(cx1>o.x&&cx0<o.x+o.w&&cat.y>G-o.h+6){o.hit=true;bumps++;cat.fall=1.1;cat.air=false;cat.trick=null;cat.y=G;say(takeKits&&kits?'Oopsie! The kittens are safe in the basket 🧺':'Oopsie! Cat tumbled off! 🙀',1.4)}}
   for(const s of stars){if(s.got)continue;if(Math.abs(s.x-(dist+LX))<34&&Math.abs(s.y-(cat.y-35))<44){s.got=true;starN++;pops.push({x:s.x,y:s.y,t:0})}}
   pops.forEach(p=>p.t+=dt);pops=pops.filter(p=>p.t<.6);
   obs=obs.filter(o=>o.x>dist-100);stars=stars.filter(s=>s.x>dist-100&&!s.got);
@@ -184,14 +197,15 @@ function drawGirl(x,y,wave){
   cx.save();cx.translate(x-8,y-62);cx.rotate(wave?-2:2.2);rr(0,-2,22,5,2,'#f2c29b');cx.restore();
 }
 function drawCat(){
-  let x=LX,y=cat.y;
+  let x=LX,y=cat.y;const inH=mode==='house';
   if(mode==='home'){x=LX+Math.min(cat.homeT,1)*30}
+  if(inH){x=hx;y=G+10}
   // skateboard
   const fell=cat.fall>0,bx=fell?x+40:x,by=fell?G:y;
   const k=cat.air&&cat.trick,f=k?Math.min(k.e/TT,1):0;
   cx.save();if(k&&k.n>1){cx.translate(x,y-35);if(k.n===2)cx.scale(Math.cos(f*Math.PI*2)||.01,1);else cx.rotate(-f*Math.PI*2);cx.translate(-x,-(y-35))}
   if(k&&k.n===1){cx.save();cx.translate(bx,by-12);cx.scale(1,Math.cos(f*Math.PI*2));cx.translate(-bx,-(by-12))}
-  const bd=BOARDS[board],hw=bd.w/2;rr(bx-hw,by-16,bd.w,8,4,bd.c);if(board==='long'){cx.fillStyle='#fff8';cx.fillRect(bx-hw+10,by-14,bd.w-20,3)}for(const wx of[-hw+12,hw-12]){circ(bx+wx,by-4,6,'#333');circ(bx+wx,by-4,2,'#ccc')}
+  const bd=BOARDS[board],hw=bd.w/2;if(!inH){rr(bx-hw,by-16,bd.w,8,4,bd.c);if(board==='long'){cx.fillStyle='#fff8';cx.fillRect(bx-hw+10,by-14,bd.w-20,3)}for(const wx of[-hw+12,hw-12]){circ(bx+wx,by-4,6,'#333');circ(bx+wx,by-4,2,'#ccc')}}
   if(k&&k.n===1)cx.restore();
   cx.save();
   if(fell){cx.translate(x-20,G);cx.rotate(-.25)}else{cx.translate(x,y-16);if(!cat.air)cx.translate(0,Math.sin(t*14)*1.2);const r=obs.find(o=>o.k==='ramp'&&o.ride===1&&dist+LX-o.x<o.w);if(r)cx.rotate(-Math.atan2(r.h,r.w)*1.3)}
@@ -207,12 +221,34 @@ function drawCat(){
   if(fell){cx.strokeStyle='#1d2b4a';cx.lineWidth=1.5;for(const ex of[20,31]){cx.beginPath();for(let a=0;a<12;a+=.5)cx.lineTo(ex+Math.cos(a+t*8)*a*.35,-48+Math.sin(a+t*8)*a*.35);cx.stroke()}}
   else{circ(20,-48,3,'#1d2b4a');circ(31,-48,3,'#1d2b4a');circ(21,-49,1,'#fff');circ(32,-49,1,'#fff')}
   circ(36,-42,2.5,'#ff6fa8');cx.strokeStyle='#1d2b4a';cx.lineWidth=1;cx.beginPath();cx.moveTo(36,-40);cx.lineTo(48,-42);cx.moveTo(36,-39);cx.lineTo(48,-36);cx.stroke();
+  if(takeKits&&kits&&!inH){rr(-26,-64,28,30,5,'#c98b4a');cx.strokeStyle='#a46a32';cx.lineWidth=2;for(let i=1;i<4;i++){cx.beginPath();cx.moveTo(-26,-64+i*7.5);cx.lineTo(2,-64+i*7.5);cx.stroke()}
+    for(let i=0;i<Math.min(kits,3);i++){const kx=-20+i*9;cx.fillStyle=KCOL[i];cx.beginPath();cx.moveTo(kx-3,-66);cx.lineTo(kx,-73);cx.lineTo(kx+3,-66);cx.fill()}
+    rr(-29,-70,34,9,4,'#ff9fc8');cx.fillStyle='#fff';for(let i=0;i<4;i++)cx.fillRect(-26+i*8,-68,4,4)}
   if(cat.plaster){cx.save();cx.translate(16,-60);cx.rotate(-.5);rr(-9,-4,18,8,3,'#ffd9b0');cx.fillStyle='#e8b07a';cx.fillRect(-2,-2,4,4);cx.restore()}
   cx.restore();cx.restore();
   if(fell)for(let i=0;i<3;i++){const a=t*4+i*2.1;drawStar(x-10+Math.cos(a)*26,G-60+Math.sin(a)*8,7,'#ffe066')}
   if(mode==='home'&&cat.homeT>.8){cx.font='28px sans-serif';cx.textAlign='center';cx.fillText('💖',x+60,G-110-Math.sin(t*4)*6)}
 }
+function drawKitten(x,y,c,s=1){cx.save();cx.translate(x,y);cx.scale(s,s);rr(-12,-16,24,16,8,c);circ(8,-20,9,c);cx.fillStyle=c;cx.beginPath();cx.moveTo(1,-25);cx.lineTo(2,-34);cx.lineTo(8,-28);cx.moveTo(9,-28);cx.lineTo(15,-34);cx.lineTo(16,-24);cx.fill();
+  circ(5,-21,1.8,'#1d2b4a');circ(11,-21,1.8,'#1d2b4a');circ(14,-17,1.5,'#ff6fa8');cx.strokeStyle=c;cx.lineWidth=4;cx.lineCap='round';cx.beginPath();cx.moveTo(-11,-6);cx.quadraticCurveTo(-22,-10,-18,-22+Math.sin(t*5+x)*3);cx.stroke();cx.restore()}
+function drawRoom(){
+  cx.fillStyle='#ffe3ee';cx.fillRect(0,0,W,H);cx.fillStyle='#ffd0e2';for(let i=0;i<14;i++)for(let j=0;j<6;j++)circ(30+i*60+(j%2)*30,30+j*50,5,'#ffd0e2');
+  rr(60,60,180,130,10,'#fff');rr(70,70,160,110,6,'#8fd3ff');circ(200,100,16,'#ffe066');cx.fillStyle='#fff';circ(110,120,14,'#fff');circ(128,114,17,'#fff');circ(146,120,14,'#fff');cx.fillStyle='#fff';cx.fillRect(147,70,6,110);cx.fillRect(70,122,160,6);
+  rr(52,52,26,150,8,'#ff9fc8');rr(222,52,26,150,8,'#ff9fc8');
+  cx.fillStyle='#d9a066';cx.fillRect(0,G,W,H-G);cx.fillStyle='#c48d55';for(let i=0;i<9;i++)cx.fillRect(i*100,G,3,H-G);
+  cx.fillStyle='#b98cff';cx.beginPath();cx.ellipse(400,G+30,230,26,0,0,7);cx.fill();
+  // food bowl
+  rr(120,G-8,60,22,10,'#4d96ff');circ(140,G-6,6,'#c98b4a');circ(158,G-7,6,'#c98b4a');cx.fillStyle='#1d2b4a';cx.font='14px Fredoka,sans-serif';cx.textAlign='center';cx.fillText('🐟',150,G-20);
+  // cat bed with kittens
+  cx.fillStyle='#ff9fc8';cx.beginPath();cx.ellipse(340,G+4,62,22,0,0,7);cx.fill();cx.fillStyle='#ffd0e2';cx.beginPath();cx.ellipse(340,G,48,13,0,0,7);cx.fill();
+  for(let i=0;i<kits;i++)drawKitten(300+(i%3)*30+(i>2?15:0),G+4-(i>2?14:0),KCOL[i],.9);
+  // sofa
+  rr(570,G-110,180,70,20,'#4d96ff');rr(555,G-60,210,50,16,'#3a7fe0');rr(545,G-85,34,80,14,'#3a7fe0');rr(741,G-85,34,80,14,'#3a7fe0');rr(600,G-90,50,34,10,'#ffd23f');
+  drawGirl(480,G+14,!!hGo||msgT>0);
+  cx.fillStyle='#1d2b4a';cx.font='bold 22px Fredoka,sans-serif';cx.textAlign='center';cx.fillText("🏠 The little girl's house"+(kits?`  ·  🐱 ${kits} kitten${kits>1?'s':''}`:''),W/2,34);
+}
 function draw(){
+  if(mode==='house'){drawRoom();drawCat();if(msgT>0){cx.font='bold 26px Fredoka,sans-serif';cx.textAlign='center';cx.lineWidth=6;cx.strokeStyle='#fff';cx.strokeText(msg,W/2,150);cx.fillStyle='#1d2b4a';cx.fillText(msg,W/2,150)}return}
   drawBg();drawHome();
   for(const o of obs)if(o.x-dist<W+20)drawObs(o);
   for(const s of stars)if(s.x-dist<W+20)drawStar(s.x-dist,s.y+Math.sin(t*3+s.x)*4,15,'#ffe066');
@@ -224,14 +260,20 @@ function draw(){
   if(msgT>0){cx.font='bold 28px Fredoka,sans-serif';cx.textAlign='center';cx.lineWidth=6;cx.strokeStyle='#fff';cx.strokeText(msg,W/2,110);cx.fillStyle='#1d2b4a';cx.fillText(msg,W/2,110)}
 }
 function loop(ts){const dt=Math.min((ts-last)/1000||0,.05);last=ts;if(mode!=='pause')update(dt);draw();requestAnimationFrame(loop)}
-function start(tp){if(tp==='park'){$('boardS').hidden=true;$('tripS').hidden=true;$('realS').hidden=false;return}if(tp==='go-park')tp='park';else real=false;trip=tp;reset();mode='run';$('startO').hidden=true;$('winO').hidden=true;say(`Off to ${WORLDS[TRIPS[trip].w[0]].name}! 🛹`,1.8)}
-function menu(){mode='start';reset();$('winO').hidden=true;$('startO').hidden=false;$('boardS').hidden=false;$('tripS').hidden=true;$('realS').hidden=true}
+function start(tp){if(tp==='park'){$('boardS').hidden=true;$('tripS').hidden=true;$('realS').hidden=false;return}if(tp==='go-park')tp='park';else real=false;if(!kits)takeKits=false;trip=tp;reset();mode='run';$('startO').hidden=true;$('winO').hidden=true;say(`Off to ${WORLDS[TRIPS[trip].w[0]].name}! 🛹`,1.8)}
+function menu(){mode='start';reset();$('winO').hidden=true;$('hbar').hidden=true;$('startO').hidden=false;$('boardS').hidden=!!kits;$('kitS').hidden=!kits;$('tripS').hidden=true;$('realS').hidden=true}
+function house(){mode='house';hx=htx=200;hGo=null;$('winO').hidden=true;$('startO').hidden=true;$('hbar').hidden=false;say(kits?'Home with the kittens! 🐱':'Welcome home! Tap things to explore 🏠',2.4)}
+function haveKits(){if(kits>=6){say('Cat has lots of kittens already! 🐱',2);return}const n=Math.min(6-kits,1+(Math.random()*3|0));kits+=n;try{localStorage.setItem('skatecat-kittens',kits)}catch(e){}htx=230;say(`Cat had ${n} little kitten${n>1?'s':''}! The girl helps look after them 💖`,3)}
+function houseTap(e){const r=cv.getBoundingClientRect(),wx=(e.clientX-r.left)/r.width*W;let b=SPOTS[0];for(const p of SPOTS)if(Math.abs(p.x-wx)<Math.abs(b.x-wx))b=p;htx=b.x-(b===SPOTS[1]?110:60);hGo=b}
+$('toHouse').onclick=e=>{e.stopPropagation();house()};$('inB').onclick=e=>{e.stopPropagation();house()};
+$('kitB').onclick=e=>{e.stopPropagation();haveKits()};$('advB').onclick=e=>{e.stopPropagation();menu()};
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=e=>{e.stopPropagation();takeKits=b.dataset.k==='1';$('kitS').hidden=true;$('boardS').hidden=false});
 document.querySelectorAll('[data-b]').forEach(b=>b.onclick=e=>{e.stopPropagation();board=b.dataset.b;if(board==='penny')start('park');else if(board==='long')start('worlds');else{$('boardS').hidden=true;$('tripS').hidden=false}});
 document.querySelectorAll('[data-r]').forEach(b=>b.onclick=e=>{e.stopPropagation();real=b.dataset.r==='1';$('realS').hidden=true;start('go-park')});
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=e=>{e.stopPropagation();start(b.dataset.t)});
 function pause(){if(mode==='run'){mode='pause';$('pauseO').hidden=false}else if(mode==='pause'){mode='run';$('pauseO').hidden=true}}
 $('again').onclick=e=>{e.stopPropagation();menu()};
-$('stage').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(mode==='pause')pause();else jump()});
+$('stage').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(mode==='pause')pause();else if(mode==='house')houseTap(e);else jump()});
 $('jumpB').onclick=jump;$('pauseB').onclick=pause;
 addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jump()}if(e.code==='KeyP')pause()});
 addEventListener('resize',resize);
