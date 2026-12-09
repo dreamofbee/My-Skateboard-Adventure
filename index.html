@@ -78,7 +78,7 @@ h1 span{color:var(--pink)}
 <li>Inside the house, use the ◀ ▶ arrows to go to the <b>living room</b>, <b>kitchen</b>, <b>dining room</b> and <b>bedroom</b>. Tap things to explore! In the bedroom Cat has her own cute little basket to sleep in. 💤</li>
 <li>In the house, Cat can <b>have kittens</b> whenever you want! The little girl helps look after them. When you go on an adventure you can take them along, or leave them safe with the little girl. Baby kittens ride in a basket on Cat's back with a little cloth on top.</li>
 <li>Collect <b>90 stars</b> on one adventure and Cat grows <b>big and stands on 2 legs</b>! It only lasts for that adventure, so next time you need 90 stars again.</li>
-<li>In the house, press <b>Jump</b> or <b>Space</b> and Cat jumps with happiness! 💖</li>
+<li>In the house, press <b>Jump</b> or <b>Space</b> and Cat jumps with happiness, with a smiley face above her head! 😊</li>
 <li>Cat can have up to <b>20 kittens</b>! Only <b>6 baby kittens</b> fit in the basket, so any extra babies stay at home with the little girl.</li>
 <li>Press <b>Grow up</b> whenever you like! If you have more kittens after the first ones grew up, those new babies can only grow up after Cat has been on one adventure (a journey or the skate park). Big kittens get their own little skateboard, the same kind as Cat's, and skate along behind her, jumping when she jumps. 🛹</li>
 <li>Press <b>P</b> or the Pause button to pause.</li>
@@ -240,7 +240,7 @@ function drawCat(){
     rr(-29,-70,34,9,4,'#ff9fc8');cx.fillStyle='#fff';for(let i=0;i<4;i++)cx.fillRect(-26+i*8,-68,4,4)}
   if(cat.plaster){cx.save();cx.translate(16,-60);cx.rotate(-.5);rr(-9,-4,18,8,3,'#ffd9b0');cx.fillStyle='#e8b07a';cx.fillRect(-2,-2,4,4);cx.restore()}
   cx.restore();cx.restore();
-  if(inH&&hj>0){cx.font='22px sans-serif';cx.textAlign='center';for(let i=0;i<3;i++)cx.fillText('💖',x-30+i*30,y-90-(1-hj/.6)*30)}
+  if(inH&&hj>0){cx.font='34px sans-serif';cx.textAlign='center';cx.fillText('😊',x+22,y-92-(1-hj/.6)*20)}
   if(inH&&sleepT>0){cx.fillStyle='#7a5ad8';cx.font='bold 20px Fredoka,sans-serif';cx.textAlign='center';for(let i=0;i<3;i++)cx.fillText('z',x+40+i*12,y-80-i*14-((t*20)%10))}
   if(fell&&cat.kd&&takeKits&&kits>big)for(let i=0;i<2;i++){const a=t*5+i*3.1;drawStar(x-22+Math.cos(a)*16,G-95+Math.sin(a)*4,5,'#ffe066')}
   if(fell)for(let i=0;i<3;i++){const a=t*4+i*2.1;drawStar(x-10+Math.cos(a)*26,G-60+Math.sin(a)*8,7,'#ffe066')}
