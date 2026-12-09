@@ -35,7 +35,7 @@ A browser game designed by Seren, age 7. She comes up with the ideas and you bui
   - **Standard skateboard** (pink) → you choose: the skate park or a long journey (through the town).
   - **Longboard** (long, blue, a bit faster) → loads of worlds: town, beach, forest, snowy mountains.
 - **Skate park:** big ramps launch Cat up high to grab stars in the sky. Also cones and rails to jump.
-- **Tricks:** tap again in the air. 1 tap = Kickflip (+2 stars), 2 taps = 360 Spin (+5), 3 taps = Super Backflip (+10). The cooler the trick, the more stars. Big ramps give enough air for all 3.
+- **Tricks:** tap again in the air. 1 tap = Kickflip (+2 stars), 2 taps = 360 Spin (+5), 3 taps = Super Backflip (+10). The cooler the trick, the more stars. Tricks are quick enough that all 3 fit in a normal jump, no ramp needed (Seren asked for this).
 - **Skate park: Practice or For real** (picked before the park). For real: landing before the trick is finished = a little bump and a plaster 🩹 that stays on for the trip (Seren said "you can get hurt"; kept gentle). If the kittens are along, they are safe but get a dizzy tumble with stars while Cat is hurt (`cat.kd`; Seren's choice, no plasters for kittens). Practice: "Nearly! Keep practising".
 - Every trip ends at home with the little girl.
 - **How you win:** skate all the way home to the little girl. She waves and there's a heart.

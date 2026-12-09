@@ -69,7 +69,7 @@ h1 span{color:var(--pink)}
 <li>Tap the game, press <b>Space</b> or the <b>Jump</b> button to jump.</li>
 <li>First pick a board! The <b>penny board</b> goes to the skate park. The <b>skateboard</b> lets you pick the skate park or a long journey. The <b>longboard</b> takes you through loads of worlds: the town, the beach, the forest and the snowy mountains.</li>
 <li>At the skate park, ride up the ramps to fly really high and grab the stars up in the sky!</li>
-<li><b>Cool tricks:</b> while Cat is in the air, tap again to do a trick! Tap once for a <b>Kickflip</b> (+2 ⭐), twice for a <b>360 Spin</b> (+5 ⭐), three times for a <b>Super Backflip</b> (+10 ⭐). The cooler the trick, the more stars! Big ramps give you time for the coolest tricks.</li>
+<li><b>Cool tricks:</b> while Cat is in the air, tap again to do a trick! Tap once for a <b>Kickflip</b> (+2 ⭐), twice for a <b>360 Spin</b> (+5 ⭐), three times for a <b>Super Backflip</b> (+10 ⭐). The cooler the trick, the more stars! You can even do the Super Backflip on a normal jump, no ramp needed!</li>
 <li>At the skate park you pick <b>Practice</b> or <b>For real</b>. In For real, if Cat lands before her trick is finished she gets a little bump and a plaster 🩹, so be careful! If the kittens came along, they're safe, but they get a dizzy tumble! 💫 In Practice she just tries again.</li>
 <li>Jump over the things in the way. If Cat bumps one, she tumbles off, then hops back on. Nobody gets hurt!</li>
 <li>Collect the shiny ⭐ stars.</li>
@@ -97,7 +97,7 @@ const WORLDS={
  snow:{name:'the snowy mountains',e:'🏔️',sky:['#a9c8ff','#f2f7ff'],gr:'#f4f8ff',ln:'#d9e4f5',ed:'#ffffff',kinds:['snowman','snowball','ice']},
  park:{name:'the skate park',e:'🛹',sky:['#8fd3ff','#ffe8f3'],gr:'#c9ced6',ln:'#b3b9c3',ed:'#ff9fc8',kinds:['ramp','cone','rail','ramp']}};
 const SIZE={cone:[34,42],box:[46,40],bin:[40,54],castle:[48,44],bucket:[32,34],ball:[38,38],log:[64,30],mush:[38,42],stump:[42,36],snowman:[42,60],snowball:[38,36],ice:[46,38],rail:[84,30],ramp:[110,40]};
-const TRK=[,{n:'Kickflip',p:2},{n:'360 Spin',p:5},{n:'Super Backflip',p:10}],TT=.3; // tricks: the cooler, the more stars
+const TRK=[,{n:'Kickflip',p:2},{n:'360 Spin',p:5},{n:'Super Backflip',p:10}],TT=.2; // tricks: the cooler, the more stars
 try{kits=+localStorage.getItem('skatecat-kittens')||0;big=Math.min(kits,+localStorage.getItem('skatecat-grown')||0);wait=localStorage.getItem('skatecat-wait')==='1'}catch(e){}
 function saveK(){try{localStorage.setItem('skatecat-kittens',kits);localStorage.setItem('skatecat-grown',big);localStorage.setItem('skatecat-wait',wait?'1':'0')}catch(e){}}
 // grown-up kittens skate behind Cat and copy her jumps, using her path in hist
