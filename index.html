@@ -78,6 +78,7 @@ h1 span{color:var(--pink)}
 <li>Inside the house, use the ◀ ▶ arrows to go to the <b>living room</b>, <b>kitchen</b>, <b>dining room</b> and <b>bedroom</b>. Tap things to explore! In the bedroom Cat has her own cute little basket to sleep in. 💤</li>
 <li>In the house, Cat can <b>have kittens</b> whenever you want! The little girl helps look after them. When you go on an adventure you can take them along, or leave them safe with the little girl. Baby kittens ride in a basket on Cat's back with a little cloth on top.</li>
 <li>Collect <b>90 stars</b> on one adventure and Cat grows <b>big and stands on 2 legs</b>! It only lasts for that adventure, so next time you need 90 stars again.</li>
+<li>In the house, press <b>Jump</b> or <b>Space</b> and Cat jumps with happiness! 💖</li>
 <li>Cat can have up to <b>20 kittens</b>! Only <b>6 baby kittens</b> fit in the basket, so any extra babies stay at home with the little girl.</li>
 <li>Press <b>Grow up</b> whenever you like! If you have more kittens after the first ones grew up, those new babies can only grow up after Cat has been on one adventure (a journey or the skate park). Big kittens get their own little skateboard, the same kind as Cat's, and skate along behind her, jumping when she jumps. 🛹</li>
 <li>Press <b>P</b> or the Pause button to pause.</li>
@@ -86,7 +87,7 @@ h1 span{color:var(--pink)}
 <script>
 const cv=document.getElementById('c'),cx=cv.getContext('2d'),$=id=>document.getElementById(id);
 const W=800,H=400,G=330,LX=150,SPD=240,GRAV=1900,JV=-760;
-let wait=false,big=0,hist=[],kits=0,takeKits=false,hx=200,htx=200,hGo=null,real=false,mode='start',board='skate',trip='journey',LEN=9000,SEG=9000,dist,cat,obs,stars,pops,starN,bumps,nextOb,nextSt,wNow,last=0,t=0,msg='',msgT=0;
+let hj=0,wait=false,big=0,hist=[],kits=0,takeKits=false,hx=200,htx=200,hGo=null,real=false,mode='start',board='skate',trip='journey',LEN=9000,SEG=9000,dist,cat,obs,stars,pops,starN,bumps,nextOb,nextSt,wNow,last=0,t=0,msg='',msgT=0;
 // the boards Seren picked: w = length, c = colour, sp = speed
 const BOARDS={penny:{w:50,c:'#3ddc97',sp:230},skate:{w:68,c:'#ff6fa8',sp:240},long:{w:100,c:'#4d96ff',sp:265}};
 // trips: which worlds you skate through, and how long each one is
@@ -109,7 +110,8 @@ const worldAt=d=>TRIPS[trip].w[Math.min(Math.max(0,Math.floor(d/SEG)),TRIPS[trip
 function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;cx.setTransform(cv.width/W,0,0,cv.height/H,0,0)}
 function reset(){hist=[];SEG=TRIPS[trip].seg;LEN=SEG*TRIPS[trip].w.length;wNow=worldAt(0);dist=0;cat={y:G,vy:0,air:false,fall:0,trick:null,plaster:false};obs=[];stars=[];pops=[];starN=0;bumps=0;nextOb=500;nextSt=300;msg='';msgT=0}
 function say(s,sec=2){msg=s;msgT=sec}
-function jump(){if(mode!=='run'||cat.fall>0)return;
+function jump(){if(mode==='house'){if(hj<=0){hj=.6;sleepT=0;say(['So happy to be home! 💖','Wheee! 💕','Happy jump! 🐱💖'][Math.random()*3|0],1.4)}return}
+  if(mode!=='run'||cat.fall>0)return;
   if(cat.air){const k=cat.trick;if(!k)cat.trick={n:1,t:TT,e:0};else if(k.n<3){k.n++;k.t+=TT;k.e=0}return}
   cat.vy=JV;cat.air=true}
 function land(){const k=cat.trick;cat.trick=null;if(!k)return;
@@ -127,7 +129,7 @@ function spawn(){
 function update(dt){
   t+=dt;if(msgT>0)msgT-=dt;
   if(mode==='home'){cat.homeT+=dt;if(cat.homeT>1.6&&$('winO').hidden){$('winT').textContent=`${trip==='park'?'What a fun day at the skate park! ':trip==='worlds'?'What an adventure through loads of worlds! ':''}Cat collected ${starN} star${starN==1?'':'s'}! ⭐`;$('winO').hidden=false}return}
-  if(mode==='house'){const d=htx-hx;if(sleepT>0)sleepT-=dt;hx+=Math.sign(d)*Math.min(Math.abs(d),260*dt);if(hGo&&Math.abs(d)<2){say(hGo.s(),2.2);hGo=null}return}
+  if(mode==='house'){const d=htx-hx;if(sleepT>0)sleepT-=dt;if(hj>0)hj-=dt;hx+=Math.sign(d)*Math.min(Math.abs(d),260*dt);if(hGo&&Math.abs(d)<2){say(hGo.s(),2.2);hGo=null}return}
   if(mode!=='run')return;
   let sp=BOARDS[board].sp;
   const w=worldAt(dist);if(w!==wNow){wNow=w;say(`Welcome to ${WORLDS[w].name}! ${WORLDS[w].e}`,2.2)}
@@ -209,7 +211,7 @@ function drawGirl(x,y,wave){
 function drawCat(){
   let x=LX,y=cat.y;const inH=mode==='house';
   if(mode==='home'){x=LX+Math.min(cat.homeT,1)*30}
-  if(inH){x=hx;y=G+10}
+  if(inH){x=hx;y=G+10-(hj>0?Math.sin(Math.PI*(1-hj/.6))*70:0)}
   // skateboard
   const fell=cat.fall>0,bx=fell?x+40:x,by=fell?G:y;
   const k=cat.air&&cat.trick,f=k?Math.min(k.e/TT,1):0;
@@ -238,6 +240,7 @@ function drawCat(){
     rr(-29,-70,34,9,4,'#ff9fc8');cx.fillStyle='#fff';for(let i=0;i<4;i++)cx.fillRect(-26+i*8,-68,4,4)}
   if(cat.plaster){cx.save();cx.translate(16,-60);cx.rotate(-.5);rr(-9,-4,18,8,3,'#ffd9b0');cx.fillStyle='#e8b07a';cx.fillRect(-2,-2,4,4);cx.restore()}
   cx.restore();cx.restore();
+  if(inH&&hj>0){cx.font='22px sans-serif';cx.textAlign='center';for(let i=0;i<3;i++)cx.fillText('💖',x-30+i*30,y-90-(1-hj/.6)*30)}
   if(inH&&sleepT>0){cx.fillStyle='#7a5ad8';cx.font='bold 20px Fredoka,sans-serif';cx.textAlign='center';for(let i=0;i<3;i++)cx.fillText('z',x+40+i*12,y-80-i*14-((t*20)%10))}
   if(fell&&cat.kd&&takeKits&&kits>big)for(let i=0;i<2;i++){const a=t*5+i*3.1;drawStar(x-22+Math.cos(a)*16,G-95+Math.sin(a)*4,5,'#ffe066')}
   if(fell)for(let i=0;i<3;i++){const a=t*4+i*2.1;drawStar(x-10+Math.cos(a)*26,G-60+Math.sin(a)*8,7,'#ffe066')}
