@@ -18,7 +18,7 @@ A browser game designed by Seren, age 7. She comes up with the ideas and you bui
 - The canvas works in a fixed 800×400 world (`W`, `H`), with the ground at `G=330`. Cat skates at `LX`. `dist` is how far along the road she is; the road is `LEN` long and the house is at the end.
 - The main loop is `loop()` → `update(dt)` → `draw()`.
 - `mode` is one of: `start` (picking a board), `run`, `pause`, `home` (reached the house), `house` (inside the little girl's house: `ROOMS[rm]` each have `draw()` and tap `spots` (`x` = the thing, `o` = where Cat stands); ◀ ▶ buttons or arrow keys call `goRoom()`; `sleepT` = Cat napping).
-- `kits` = number of kittens (max 6, saved in localStorage `skatecat-kittens`). `takeKits` = they ride in the basket on Cat's back this trip.
+- `kits` = number of kittens (max 6, saved in localStorage `skatecat-kittens`). `big` = how many have grown up (saved as `skatecat-grown`). `takeKits` = they come on this trip: babies (`kits-big`) in the basket, big ones skate behind Cat via `kitBoard()`, copying her jumps from `hist` (`histY`, `kGap`).
 - `board` is `penny`, `skate` or `long` (see `BOARDS`: length, colour, speed). `trip` is `park`, `journey` or `worlds` (see `TRIPS`: which worlds, and how long each one, `SEG`). `worldAt(d)` says which world a spot on the road is in.
 - `WORLDS` holds each world's name, sky, ground colours and obstacle kinds; `SCENE[world]()` draws its background. A welcome sign stands where each new world starts.
 - Obstacles live in `obs[]` (sizes in `SIZE`, drawn by `drawObs()`). A `ramp` is ridden, not bumped: Cat rides up it and gets launched high, with an arc of stars above it. Stars live in `stars[]`. `spawn()` places both ahead of Cat.
@@ -40,7 +40,8 @@ A browser game designed by Seren, age 7. She comes up with the ideas and you bui
 - Every trip ends at home with the little girl.
 - **How you win:** skate all the way home to the little girl. She waves and there's a heart.
 - **Home:** when you get home, choose 🏠 Go inside or 🛹 Another adventure. The house can also be reached from the start screen. Inside there are 4 rooms (◀ ▶ to move): living room (kittens' bed, the girl, sofa), kitchen (food bowl, fridge milk, cooker), dining room (picture, chair, cake) and bedroom (Cat's own cute little sleeping basket, the girl's bouncy bed, toy box). Tap things to explore.
-- **Kittens:** Cat has kittens inside the little girl's house, whenever you want (Have kittens button, 1–3 at a time, up to 6). The little girl helps look after them. Before an adventure you choose: take them in a basket on Cat's back with a little cloth on top, or leave them safe with the little girl. If Cat tumbles, the kittens stay safe in the basket.
+- **Kittens:** Cat has kittens inside the little girl's house, whenever you want (Have kittens button, 1–3 at a time, up to 6). The little girl helps look after them. Before an adventure you choose: take them in a basket on Cat's back with a little cloth on top, or leave them safe with the little girl. If Cat tumbles, the kittens stay safe.
+- **Growing up:** a Grow up button in the house makes the kittens big whenever you want. Big kittens own their own little board, the same kind Cat picked (penny, skateboard or longboard), and skate along behind Cat, copying her jumps. Babies born later ride in the basket until they grow up too.
 - Bumping into something: Cat tumbles off, gets dizzy for a moment, and hops back on. You don't lose stars.
 - There's a **Pause** button and the P key.
 
