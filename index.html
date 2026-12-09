@@ -77,14 +77,14 @@ h1 span{color:var(--pink)}
 <li>When Cat gets home, you can <b>go inside</b> the little girl's house or go on <b>another adventure</b>. You can also go to the house from the start screen.</li>
 <li>Inside the house, use the ◀ ▶ arrows to go to the <b>living room</b>, <b>kitchen</b>, <b>dining room</b> and <b>bedroom</b>. Tap things to explore! In the bedroom Cat has her own cute little basket to sleep in. 💤</li>
 <li>In the house, Cat can <b>have kittens</b> whenever you want! The little girl helps look after them. When you go on an adventure you can take them along, or leave them safe with the little girl. Baby kittens ride in a basket on Cat's back with a little cloth on top.</li>
-<li>Press <b>Grow up</b> whenever you like! Big kittens get their own little skateboard, the same kind as Cat's, and skate along behind her, jumping when she jumps. 🛹</li>
+<li>Press <b>Grow up</b> whenever you like! If you have more kittens after the first ones grew up, those new babies can only grow up after Cat has been on one adventure (a journey or the skate park). Big kittens get their own little skateboard, the same kind as Cat's, and skate along behind her, jumping when she jumps. 🛹</li>
 <li>Press <b>P</b> or the Pause button to pause.</li>
 </ul></div>
 </div>
 <script>
 const cv=document.getElementById('c'),cx=cv.getContext('2d'),$=id=>document.getElementById(id);
 const W=800,H=400,G=330,LX=150,SPD=240,GRAV=1900,JV=-760;
-let big=0,hist=[],kits=0,takeKits=false,hx=200,htx=200,hGo=null,real=false,mode='start',board='skate',trip='journey',LEN=9000,SEG=9000,dist,cat,obs,stars,pops,starN,bumps,nextOb,nextSt,wNow,last=0,t=0,msg='',msgT=0;
+let wait=false,big=0,hist=[],kits=0,takeKits=false,hx=200,htx=200,hGo=null,real=false,mode='start',board='skate',trip='journey',LEN=9000,SEG=9000,dist,cat,obs,stars,pops,starN,bumps,nextOb,nextSt,wNow,last=0,t=0,msg='',msgT=0;
 // the boards Seren picked: w = length, c = colour, sp = speed
 const BOARDS={penny:{w:50,c:'#3ddc97',sp:230},skate:{w:68,c:'#ff6fa8',sp:240},long:{w:100,c:'#4d96ff',sp:265}};
 // trips: which worlds you skate through, and how long each one is
@@ -97,8 +97,8 @@ const WORLDS={
  park:{name:'the skate park',e:'🛹',sky:['#8fd3ff','#ffe8f3'],gr:'#c9ced6',ln:'#b3b9c3',ed:'#ff9fc8',kinds:['ramp','cone','rail','ramp']}};
 const SIZE={cone:[34,42],box:[46,40],bin:[40,54],castle:[48,44],bucket:[32,34],ball:[38,38],log:[64,30],mush:[38,42],stump:[42,36],snowman:[42,60],snowball:[38,36],ice:[46,38],rail:[84,30],ramp:[110,40]};
 const TRK=[,{n:'Kickflip',p:2},{n:'360 Spin',p:5},{n:'Super Backflip',p:10}],TT=.3; // tricks: the cooler, the more stars
-try{kits=+localStorage.getItem('skatecat-kittens')||0;big=Math.min(kits,+localStorage.getItem('skatecat-grown')||0)}catch(e){}
-function saveK(){try{localStorage.setItem('skatecat-kittens',kits);localStorage.setItem('skatecat-grown',big)}catch(e){}}
+try{kits=+localStorage.getItem('skatecat-kittens')||0;big=Math.min(kits,+localStorage.getItem('skatecat-grown')||0);wait=localStorage.getItem('skatecat-wait')==='1'}catch(e){}
+function saveK(){try{localStorage.setItem('skatecat-kittens',kits);localStorage.setItem('skatecat-grown',big);localStorage.setItem('skatecat-wait',wait?'1':'0')}catch(e){}}
 // grown-up kittens skate behind Cat and copy her jumps, using her path in hist
 const kGap=i=>Math.min(45,130/big)*(i+1),histY=g=>{const d=dist-g;for(let i=hist.length-1;i>=0;i--)if(hist[i].d<=d)return hist[i].y;return G};
 const KCOL=['#ffa94d','#b8b8c8','#fff1dc','#5a5a6a','#ffd08a','#e8e8e8'];
@@ -142,7 +142,7 @@ function update(dt){
   for(const s of stars){if(s.got)continue;if(Math.abs(s.x-(dist+LX))<34&&Math.abs(s.y-(cat.y-35))<44){s.got=true;starN++;pops.push({x:s.x,y:s.y,t:0})}}
   pops.forEach(p=>p.t+=dt);pops=pops.filter(p=>p.t<.6);
   obs=obs.filter(o=>o.x>dist-100);stars=stars.filter(s=>s.x>dist-100&&!s.got);
-  if(dist>=LEN){dist=LEN;mode='home';cat.homeT=0;say('Home sweet home! 🏠',3)}
+  if(dist>=LEN){dist=LEN;mode='home';cat.homeT=0;if(wait){wait=false;saveK()}say('Home sweet home! 🏠',3)}
 }
 // ---------- drawing ----------
 function rr(x,y,w,h,r,f){cx.beginPath();cx.roundRect(x,y,w,h,r);cx.fillStyle=f;cx.fill()}
@@ -294,12 +294,12 @@ function loop(ts){const dt=Math.min((ts-last)/1000||0,.05);last=ts;if(mode!=='pa
 function start(tp){if(tp==='park'){$('boardS').hidden=true;$('tripS').hidden=true;$('realS').hidden=false;return}if(tp==='go-park')tp='park';else real=false;if(!kits)takeKits=false;trip=tp;reset();mode='run';$('startO').hidden=true;$('winO').hidden=true;say(`Off to ${WORLDS[TRIPS[trip].w[0]].name}! 🛹`,1.8)}
 function menu(){mode='start';reset();$('winO').hidden=true;$('hbar').hidden=true;$('prevR').hidden=$('nextR').hidden=true;$('startO').hidden=false;$('boardS').hidden=!!kits;$('kitS').hidden=!kits;$('tripS').hidden=true;$('realS').hidden=true}
 function house(){hb();mode='house';rm=0;hx=htx=200;sleepT=0;hGo=null;$('winO').hidden=true;$('startO').hidden=true;$('hbar').hidden=false;$('prevR').hidden=$('nextR').hidden=false;say(kits?'Home with the kittens! 🐱':'Welcome home! Tap things to explore 🏠',2.4)}
-function haveKits(){if(rm!==0){goRoom(-rm)}if(kits>=6){say('Cat has lots of kittens already! 🐱',2);return}const n=Math.min(6-kits,1+(Math.random()*3|0));kits+=n;saveK();hb();htx=230;say(`Cat had ${n} little kitten${n>1?'s':''}! The girl helps look after them 💖`,3)}
+function haveKits(){if(rm!==0){goRoom(-rm)}if(kits>=6){say('Cat has lots of kittens already! 🐱',2);return}const n=Math.min(6-kits,1+(Math.random()*3|0));if(big>0)wait=true;kits+=n;saveK();hb();htx=230;say(`Cat had ${n} little kitten${n>1?'s':''}! The girl helps look after them 💖`,3)}
 function houseTap(e){const r=cv.getBoundingClientRect(),wx=(e.clientX-r.left)/r.width*W;const sp=ROOMS[rm].spots;let b=sp[0];for(const p of sp)if(Math.abs(p.x-wx)<Math.abs(b.x-wx))b=p;htx=b.o;hGo=b;sleepT=0}
 function goRoom(d){rm=(rm+d+ROOMS.length)%ROOMS.length;hGo=null;sleepT=0;hx=htx=d>0?60:740;say(`${REMO[rm]} The ${RNAMES[rm].toLowerCase()}`,1.5)}
 $('toHouse').onclick=e=>{e.stopPropagation();house()};$('inB').onclick=e=>{e.stopPropagation();house()};
 $('prevR').onclick=e=>{e.stopPropagation();goRoom(-1)};$('nextR').onclick=e=>{e.stopPropagation();goRoom(1)};
-$('growB').onclick=e=>{e.stopPropagation();if(rm)goRoom(-rm);big=kits;saveK();hb();say('The kittens grew up! They each get their own skateboard 🛹',3)};
+$('growB').onclick=e=>{e.stopPropagation();if(wait){say('These kittens can grow up after one adventure 🛹',2.6);return}if(rm)goRoom(-rm);big=kits;saveK();hb();say('The kittens grew up! They each get their own skateboard 🛹',3)};
 function hb(){$('growB').hidden=!(kits>big)}
 $('kitB').onclick=e=>{e.stopPropagation();haveKits()};$('advB').onclick=e=>{e.stopPropagation();menu()};
 document.querySelectorAll('[data-k]').forEach(b=>b.onclick=e=>{e.stopPropagation();takeKits=b.dataset.k==='1';$('kitS').hidden=true;$('boardS').hidden=false});
