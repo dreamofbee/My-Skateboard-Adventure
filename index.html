@@ -66,7 +66,7 @@ h1 span{color:var(--pink)}
 </div></div>
 <div class="row"><button class="btn" id="jumpB">⬆️ Jump</button><button class="btn sm" id="pauseB">⏸️ Pause</button></div>
 <div class="card"><h2>How to play</h2><ul>
-<li>Cat is a <b>black and white</b> kitty, with a white tail tip, a white belly and a half-white head.</li>
+<li>Cat is a <b>black and white</b> kitty, with a white tail tip, a white belly and a head that's white on one side.</li>
 <li>Tap the game, press <b>Space</b> or the <b>Jump</b> button to jump.</li>
 <li>First pick a board! The <b>penny board</b> goes to the skate park. The <b>skateboard</b> lets you pick the skate park or a long journey. The <b>longboard</b> takes you through loads of worlds: the town, the beach, the forest and the snowy mountains.</li>
 <li>At the skate park, ride up the ramps to fly really high and grab the stars up in the sky!</li>
@@ -231,10 +231,10 @@ function drawCat(){
   rr(-18,-21,32,11,5,wh);
   // head
   circ(22,-46,17,o);cx.fillStyle=o;cx.beginPath();cx.moveTo(8,-56);cx.lineTo(10,-74);cx.lineTo(22,-60);cx.fill();cx.beginPath();cx.moveTo(24,-60);cx.lineTo(34,-74);cx.lineTo(37,-54);cx.fill();
-  cx.save();cx.beginPath();cx.arc(22,-46,17,0,7);cx.clip();cx.fillStyle=wh;cx.fillRect(0,-45,45,25);cx.restore();
+  cx.save();cx.beginPath();cx.arc(22,-46,17,0,7);cx.clip();cx.fillStyle=wh;cx.fillRect(22,-70,30,50);cx.restore();cx.fillStyle=wh;cx.beginPath();cx.moveTo(24,-60);cx.lineTo(34,-74);cx.lineTo(37,-54);cx.fill();
   cx.fillStyle='#ffc1d6';cx.beginPath();cx.moveTo(12,-58);cx.lineTo(13,-68);cx.lineTo(19,-60);cx.fill();
-  if(fell){cx.strokeStyle='#fff';cx.lineWidth=1.5;for(const ex of[20,31]){cx.beginPath();for(let a=0;a<12;a+=.5)cx.lineTo(ex+Math.cos(a+t*8)*a*.35,-48+Math.sin(a+t*8)*a*.35);cx.stroke()}}
-  else if(inH&&sleepT>0){cx.strokeStyle='#fff';cx.lineWidth=2;for(const ex of[20,31]){cx.beginPath();cx.arc(ex,-49,3,.2,Math.PI-.2);cx.stroke()}}
+  if(fell){cx.strokeStyle='#8a8a99';cx.lineWidth=1.8;for(const ex of[20,31]){cx.beginPath();for(let a=0;a<12;a+=.5)cx.lineTo(ex+Math.cos(a+t*8)*a*.35,-48+Math.sin(a+t*8)*a*.35);cx.stroke()}}
+  else if(inH&&sleepT>0){cx.strokeStyle='#8a8a99';cx.lineWidth=2;for(const ex of[20,31]){cx.beginPath();cx.arc(ex,-49,3,.2,Math.PI-.2);cx.stroke()}}
   else{circ(20,-49,3.4,'#9be07a');circ(31,-49,3.4,'#9be07a');circ(20.5,-49,1.8,'#111');circ(31.5,-49,1.8,'#111');circ(21,-50,.8,'#fff');circ(32,-50,.8,'#fff')}
   circ(36,-42,2.5,'#ff6fa8');cx.strokeStyle='#1d2b4a';cx.lineWidth=1;cx.beginPath();cx.moveTo(36,-40);cx.lineTo(48,-42);cx.moveTo(36,-39);cx.lineTo(48,-36);cx.stroke();
   if(takeKits&&kits>big&&!inH){rr(-26,-64,28,30,5,'#c98b4a');cx.strokeStyle='#a46a32';cx.lineWidth=2;for(let i=1;i<4;i++){cx.beginPath();cx.moveTo(-26,-64+i*7.5);cx.lineTo(2,-64+i*7.5);cx.stroke()}
