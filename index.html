@@ -77,7 +77,7 @@ h1 span{color:var(--pink)}
 <li>When Cat gets home, you can <b>go inside</b> the little girl's house or go on <b>another adventure</b>. You can also go to the house from the start screen.</li>
 <li>Inside the house, use the ◀ ▶ arrows to go to the <b>living room</b>, <b>kitchen</b>, <b>dining room</b> and <b>bedroom</b>. Tap things to explore! In the bedroom Cat has her own cute little basket to sleep in. 💤</li>
 <li>In the house, Cat can <b>have kittens</b> whenever you want! The little girl helps look after them. When you go on an adventure you can take them along, or leave them safe with the little girl. Baby kittens ride in a basket on Cat's back with a little cloth on top.</li>
-<li>Cat can have up to <b>20 kittens</b>!</li>
+<li>Cat can have up to <b>20 kittens</b>! Only <b>6 baby kittens</b> fit in the basket, so any extra babies stay at home with the little girl.</li>
 <li>Press <b>Grow up</b> whenever you like! If you have more kittens after the first ones grew up, those new babies can only grow up after Cat has been on one adventure (a journey or the skate park). Big kittens get their own little skateboard, the same kind as Cat's, and skate along behind her, jumping when she jumps. 🛹</li>
 <li>Press <b>P</b> or the Pause button to pause.</li>
 </ul></div>
@@ -293,7 +293,7 @@ function draw(){
   if(msgT>0){cx.font='bold 28px Fredoka,sans-serif';cx.textAlign='center';cx.lineWidth=6;cx.strokeStyle='#fff';cx.strokeText(msg,W/2,110);cx.fillStyle='#1d2b4a';cx.fillText(msg,W/2,110)}
 }
 function loop(ts){const dt=Math.min((ts-last)/1000||0,.05);last=ts;if(mode!=='pause')update(dt);draw();requestAnimationFrame(loop)}
-function start(tp){if(tp==='park'){$('boardS').hidden=true;$('tripS').hidden=true;$('realS').hidden=false;return}if(tp==='go-park')tp='park';else real=false;if(!kits)takeKits=false;trip=tp;reset();mode='run';$('startO').hidden=true;$('winO').hidden=true;say(`Off to ${WORLDS[TRIPS[trip].w[0]].name}! 🛹`,1.8)}
+function start(tp){if(tp==='park'){$('boardS').hidden=true;$('tripS').hidden=true;$('realS').hidden=false;return}if(tp==='go-park')tp='park';else real=false;if(!kits)takeKits=false;trip=tp;reset();mode='run';$('startO').hidden=true;$('winO').hidden=true;say(takeKits&&kits-big>6?`Only 6 fit in the basket! ${kits-big-6} stay with the girl 👧`:`Off to ${WORLDS[TRIPS[trip].w[0]].name}! 🛹`,2.4)}
 function menu(){mode='start';reset();$('winO').hidden=true;$('hbar').hidden=true;$('prevR').hidden=$('nextR').hidden=true;$('startO').hidden=false;$('boardS').hidden=!!kits;$('kitS').hidden=!kits;$('tripS').hidden=true;$('realS').hidden=true}
 function house(){hb();mode='house';rm=0;hx=htx=200;sleepT=0;hGo=null;$('winO').hidden=true;$('startO').hidden=true;$('hbar').hidden=false;$('prevR').hidden=$('nextR').hidden=false;say(kits?'Home with the kittens! 🐱':'Welcome home! Tap things to explore 🏠',2.4)}
 function haveKits(){if(rm!==0){goRoom(-rm)}if(kits>=KMAX){say('20 kittens! That\'s the most Cat can have 🐱',2.4);return}const n=Math.min(KMAX-kits,1+(Math.random()*3|0));if(big>0)wait=true;kits+=n;saveK();hb();htx=230;say(`Cat had ${n} little kitten${n>1?'s':''}! The girl helps look after them 💖`,3)}
