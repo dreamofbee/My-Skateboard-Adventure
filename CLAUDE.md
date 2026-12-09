@@ -29,6 +29,7 @@ A browser game designed by Seren, age 7. She comes up with the ideas and you bui
 ## Game rules Seren has decided (keep these unless she changes them)
 
 - The hero is a little kitty called **Cat**, owned by a little girl. Cat is **black and white**: white on the very tip of the tail, the belly, and one side of the head (front/face side white, back side black; Seren: one side, not top/bottom). Cat is a girl (she/her), green eyes.
+- **Sidekicks Annie and Iola** always come along, skating behind Cat on the same kind of board and copying her jumps (`PALS`, `drawPal()`). Annie is bigger (but smaller than Cat) and mostly black: white chin patch, belly and paws. Iola is quite small and mostly white: black back patch, one black ear and patch on her head, black tail. They also sit in the living room. Seren let Claude choose the patterns. Cat now skates at `LX=250` to make room.
 - Cat skates along, jumps over things in the way and collects stars.
 - **Three boards** (picked at the start):
   - **Penny board** (small, green) → the skate park.

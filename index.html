@@ -66,6 +66,7 @@ h1 span{color:var(--pink)}
 </div></div>
 <div class="row"><button class="btn" id="jumpB">⬆️ Jump</button><button class="btn sm" id="pauseB">⏸️ Pause</button></div>
 <div class="card"><h2>How to play</h2><ul>
+<li>Cat's sidekicks <b>Annie</b> and <b>Iola</b> skate behind her and copy her jumps! Annie is bigger and has more black. Iola is small and has more white.</li>
 <li>Cat is a <b>black and white</b> kitty, with a white tail tip, a white belly and a head that's white on one side.</li>
 <li>Tap the game, press <b>Space</b> or the <b>Jump</b> button to jump.</li>
 <li>First pick a board! The <b>penny board</b> goes to the skate park. The <b>skateboard</b> lets you pick the skate park or a long journey. The <b>longboard</b> takes you through loads of worlds: the town, the beach, the forest and the snowy mountains.</li>
@@ -87,7 +88,7 @@ h1 span{color:var(--pink)}
 </div>
 <script>
 const cv=document.getElementById('c'),cx=cv.getContext('2d'),$=id=>document.getElementById(id);
-const W=800,H=400,G=330,LX=150,SPD=240,GRAV=1900,JV=-760;
+const W=800,H=400,G=330,LX=250,SPD=240,GRAV=1900,JV=-760;
 let hj=0,wait=false,big=0,hist=[],kits=0,takeKits=false,hx=200,htx=200,hGo=null,real=false,mode='start',board='skate',trip='journey',LEN=9000,SEG=9000,dist,cat,obs,stars,pops,starN,bumps,nextOb,nextSt,wNow,last=0,t=0,msg='',msgT=0;
 // the boards Seren picked: w = length, c = colour, sp = speed
 const BOARDS={penny:{w:50,c:'#3ddc97',sp:230},skate:{w:68,c:'#ff6fa8',sp:240},long:{w:100,c:'#4d96ff',sp:265}};
@@ -104,7 +105,8 @@ const TRK=[,{n:'Kickflip',p:2},{n:'360 Spin',p:5},{n:'Super Backflip',p:10}],TT=
 try{kits=+localStorage.getItem('skatecat-kittens')||0;big=Math.min(kits,+localStorage.getItem('skatecat-grown')||0);wait=localStorage.getItem('skatecat-wait')==='1'}catch(e){}
 function saveK(){try{localStorage.setItem('skatecat-kittens',kits);localStorage.setItem('skatecat-grown',big);localStorage.setItem('skatecat-wait',wait?'1':'0')}catch(e){}}
 // grown-up kittens skate behind Cat and copy her jumps, using her path in hist
-const kGap=i=>Math.min(45,Math.max(16,130/big))*(i+1),histY=g=>{const d=dist-g;for(let i=hist.length-1;i>=0;i--)if(hist[i].d<=d)return hist[i].y;return G};
+const PALS=[{n:'Annie',s:.82,g:62,p:'annie'},{n:'Iola',s:.64,g:112,p:'iola'}]; // Cat's sidekicks (Seren)
+const kGap=i=>140+Math.min(40,Math.max(14,110/big))*(i+1),histY=g=>{const d=dist-g;for(let i=hist.length-1;i>=0;i--)if(hist[i].d<=d)return hist[i].y;return G};
 const KMAX=20,KCOL=['#ffa94d','#b8b8c8','#fff1dc','#5a5a6a','#ffd08a','#e8e8e8','#c98b4a','#ffcfa8'],kc=i=>KCOL[i%KCOL.length];
 let rm=0,sleepT=0;const RNAMES=['Living room','Kitchen','Dining room','Bedroom'],REMO=['🛋️','🍳','🍽️','🛏️'];
 const worldAt=d=>TRIPS[trip].w[Math.min(Math.max(0,Math.floor(d/SEG)),TRIPS[trip].w.length-1)];
@@ -253,7 +255,7 @@ function drawKitten(x,y,c,s=1,pl){cx.save();cx.translate(x,y);cx.scale(s,s);rr(-
 // the rooms in the little girl's house: each spot is something to tap. o = where Cat stands
 const ROOMS=[
  {wall:'#ffe3ee',dot:'#ffd0e2',girl:480,spots:[{x:340,o:230,s:()=>kits>big?'Cat cuddles her baby kittens 💕':big?'The big kittens are playing on their skateboards! 🛹':'The kittens\' bed. It\'s empty for now!'},{x:480,o:420,s:()=>'The little girl gives Cat a big cuddle 💖'},{x:650,o:590,s:()=>'Boing! Cat bounces on the sofa 🛋️'}],
-  draw(){win(60);cx.fillStyle='#b98cff';cx.beginPath();cx.ellipse(400,G+30,230,26,0,0,7);cx.fill();
+  draw(){win(60);cx.fillStyle='#b98cff';cx.beginPath();cx.ellipse(400,G+30,230,26,0,0,7);cx.fill();drawPal(70,G+10,.82,'annie',false);drawPal(125,G+10,.64,'iola',false);
    cx.fillStyle='#ff9fc8';cx.beginPath();cx.ellipse(340,G+4,62,22,0,0,7);cx.fill();cx.fillStyle='#ffd0e2';cx.beginPath();cx.ellipse(340,G,48,13,0,0,7);cx.fill();
    for(let i=big;i<Math.min(kits,big+6);i++){const j=i-big;drawKitten(300+(j%3)*30+(j>2?15:0),G+4-(j>2?14:0),kc(i),.9)}if(kits-big>6)tag(`+${kits-big-6}`,395,G-30)
    for(let i=0;i<Math.min(big,6);i++)kitBoard(600+(i%3)*48+(i>2?24:0),G+40-(i>2?18:0),kc(i));if(big>6)tag(`+${big-6}`,760,G+10);
@@ -280,6 +282,21 @@ const ROOMS=[
    cx.fillStyle='#ffd0e2';cx.beginPath();cx.ellipse(150,G-12,58,10,0,0,7);cx.fill();circ(84,G-14,9,'#ff6fa8');circ(98,G-14,6,'#ff6fa8');circ(70,G-14,6,'#ff6fa8')}}];
 function win(x){rr(x,60,180,130,10,'#fff');rr(x+10,70,160,110,6,'#8fd3ff');circ(x+140,100,16,'#ffe066');circ(x+50,120,14,'#fff');circ(x+68,114,17,'#fff');circ(x+86,120,14,'#fff');cx.fillStyle='#fff';cx.fillRect(x+87,70,6,110);cx.fillRect(x+10,122,160,6);rr(x-8,52,26,150,8,'#ff9fc8');rr(x+162,52,26,150,8,'#ff9fc8')}
 function tag(t,x,y){rr(x-22,y-14,44,24,12,'#fff');cx.fillStyle='#1d2b4a';cx.font='bold 16px Fredoka,sans-serif';cx.textAlign='center';cx.fillText(t,x,y+4)}
+// Annie (bigger, more black) and Iola (small, more white)
+function drawPal(x,y,sc,p,onBoard=true){const B='#2e2e36',Wt='#fbfbff',an=p==='annie',body=an?B:Wt,hd=an?B:Wt;
+  if(onBoard){const bd=BOARDS[board],w=bd.w*sc;rr(x-w/2,y-16*sc,w,8*sc,4,bd.c);for(const wx of[-w/2+12*sc,w/2-12*sc])circ(x+wx,y-4*sc,6*sc,'#333')}
+  cx.save();cx.translate(x,y-(onBoard?16:0)*sc);cx.scale(sc,sc);if(onBoard&&!cat.air)cx.translate(0,Math.sin(t*14+sc*9)*1.2);
+  cx.strokeStyle=B;cx.lineWidth=7;cx.lineCap='round';cx.beginPath();cx.moveTo(-22,-18);cx.quadraticCurveTo(-44,-30,-36,-52+Math.sin(t*6+sc*5)*4);cx.stroke();if(!an)circ(-36,-52+Math.sin(t*6+sc*5)*4,4.5,Wt);
+  rr(-26,-36,46,26,13,body);
+  if(an){rr(-8,-20,22,10,5,Wt);rr(-20,-14,8,14,4,B);rr(10,-14,8,14,4,B);rr(-20,-4,8,4,2,Wt);rr(10,-4,8,4,2,Wt)}
+  else{circ(-12,-30,9,B);rr(-20,-14,8,14,4,Wt);rr(10,-14,8,14,4,Wt);cx.strokeStyle='#d5d9e6';cx.lineWidth=1;cx.beginPath();cx.roundRect(-26,-36,46,26,13);cx.stroke()}
+  circ(22,-46,17,hd);cx.fillStyle=an?B:B;cx.beginPath();cx.moveTo(8,-56);cx.lineTo(10,-74);cx.lineTo(22,-60);cx.fill();cx.fillStyle=an?B:Wt;cx.beginPath();cx.moveTo(24,-60);cx.lineTo(34,-74);cx.lineTo(37,-54);cx.fill();
+  cx.fillStyle='#ffc1d6';cx.beginPath();cx.moveTo(12,-58);cx.lineTo(13,-68);cx.lineTo(19,-60);cx.fill();
+  if(an){cx.save();cx.beginPath();cx.arc(22,-46,17,0,7);cx.clip();circ(34,-36,10,Wt);cx.restore()}
+  else{cx.save();cx.beginPath();cx.arc(22,-46,17,0,7);cx.clip();circ(12,-56,11,B);cx.restore();cx.strokeStyle='#d5d9e6';cx.lineWidth=1;cx.beginPath();cx.arc(22,-46,17,0,7);cx.stroke()}
+  for(const ex of[20,31]){circ(ex,-49,3.4,'#9be07a');circ(ex+.5,-49,1.8,'#111')}
+  circ(36,-42,2.5,'#ff6fa8');cx.strokeStyle='#555';cx.lineWidth=1;cx.beginPath();cx.moveTo(36,-40);cx.lineTo(48,-42);cx.moveTo(36,-39);cx.lineTo(48,-36);cx.stroke();
+  cx.restore()}
 function kitBoard(x,y,c,pl){const bd=BOARDS[board],w=bd.w*.55;rr(x-w/2,y-10,w,6,3,bd.c);circ(x-w/2+7,y-3,4,'#333');circ(x+w/2-7,y-3,4,'#333');if(pl){cx.save();cx.translate(x,y);cx.rotate(-.3);cx.translate(-x,-y)}drawKitten(x-2,y-10,c,1,pl);if(pl)cx.restore()}
 function drawRoom(){const R=ROOMS[rm];
   cx.fillStyle=R.wall;cx.fillRect(0,0,W,H);for(let i=0;i<14;i++)for(let j=0;j<6;j++)circ(30+i*60+(j%2)*30,30+j*50,5,R.dot);
@@ -293,6 +310,7 @@ function draw(){
   for(const o of obs)if(o.x-dist<W+20)drawObs(o);
   for(const s of stars)if(s.x-dist<W+20)drawStar(s.x-dist,s.y+Math.sin(t*3+s.x)*4,15,'#ffe066');
   for(const p of pops){cx.globalAlpha=1-p.t/.6;cx.fillStyle='#e6a800';cx.font='bold 22px Fredoka,sans-serif';cx.textAlign='center';cx.fillText(p.txt||'+1',p.x-dist,p.y-p.t*50);cx.globalAlpha=1}
+  for(let i=PALS.length-1;i>=0;i--){const P=PALS[i];drawPal(LX-P.g,cat.fall>0?G:histY(P.g),P.s,P.p)}
   if(takeKits&&big)for(let i=big-1;i>=0;i--){const g=kGap(i);kitBoard(LX-g,cat.fall>0?G:histY(g),kc(i),cat.kd&&cat.fall>0)}
   drawCat();
   // top bar: stars and the road home
