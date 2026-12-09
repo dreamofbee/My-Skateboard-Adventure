@@ -1,1 +1,18 @@
-Serens game 2
+# My Skateboard Adventure 🛹
+
+A game designed by Seren (age 7), built with Claude.
+
+Cat is a little kitty on a skateboard. Help her skate all the way home to her little girl!
+
+## How to play
+
+Open `index.html` in any web browser (double-click it). No installing needed.
+
+- Tap, click or press **Space** to jump.
+- Jump over cones, boxes and bins, and collect the stars.
+- Reach the house at the end to win.
+- Press **P** to pause.
+
+## Making changes
+
+Everything is in one file: `index.html`. To keep building the game with Claude, open this repo in Claude and describe what you want to add next.

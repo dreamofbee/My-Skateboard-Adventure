@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Skateboard Adventure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful picture book, designed by a 7-year-old
+   IDEA: a kitty called Cat skates through town to get home to her little girl
+   COLOUR and TYPE: sky blue, sunny yellow, skateboard pink; Fredoka rounded letters */
+:root{color-scheme:light dark;--bg:light-dark(#bfe6ff,#14233d);--ink:light-dark(#1d2b4a,#f2f6ff);--wood:light-dark(#f0a43a,#a8661c);--pink:#ff6fa8;--card:light-dark(#ffffffcc,#ffffff14)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Fredoka,"Comic Sans MS",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:18px max(3vw,12px) 40px}
+h1{font-size:clamp(30px,6vw,48px);line-height:1.05;margin:4px 0;text-align:center;text-wrap:balance}
+h1 span{color:var(--pink)}
+.sub{text-align:center;margin:0 0 14px}
+.frame{background:var(--wood);padding:12px;border-radius:24px;box-shadow:0 8px 0 #0003}
+.stage{position:relative;aspect-ratio:2/1;border-radius:14px;overflow:hidden;background:#9fdcff;touch-action:manipulation;cursor:pointer;user-select:none;-webkit-user-select:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#1d2b4a99;color:#fff;text-align:center;padding:16px}
+.over[hidden]{display:none}
+.over h2{margin:0;font-size:clamp(22px,5vw,44px);line-height:1.1}
+.over p{margin:0;font-size:clamp(15px,2.4vw,20px)}
+.btn{font:inherit;font-weight:700;font-size:clamp(16px,2.6vw,22px);border:0;border-radius:999px;padding:10px 26px;background:var(--pink);color:#fff;box-shadow:0 5px 0 #c2407a;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c2407a}
+.btn.sm{font-size:16px;padding:6px 18px;background:#fff;color:#1d2b4a;box-shadow:0 4px 0 #0003}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.card{background:var(--card);border-radius:20px;padding:14px 22px;margin-top:18px}
+.card h2{margin:0 0 6px;font-size:24px}
+.card ul{margin:0;padding-left:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>My <span>Skateboard</span> Adventure 🛹</h1>
+<p class="sub">A game by Seren. Help Cat skate all the way home to her little girl!</p>
+<div class="frame"><div class="stage" id="stage">
+<canvas id="c"></canvas>
+<div class="over" id="startO"><h2>🐱🛹 My Skateboard Adventure</h2><p>Cat wants to go home to her little girl!</p><button class="btn" id="go">Let's skate!</button></div>
+<div class="over" id="winO" hidden><h2>🏠 Cat is home! 💖</h2><p id="winT"></p><button class="btn" id="again">Play again</button></div>
+<div class="over" id="pauseO" hidden><h2>⏸️ Paused</h2><p>Tap or press P to keep skating</p></div>
+</div></div>
+<div class="row"><button class="btn" id="jumpB">⬆️ Jump</button><button class="btn sm" id="pauseB">⏸️ Pause</button></div>
+<div class="card"><h2>How to play</h2><ul>
+<li>Tap the game, press <b>Space</b> or the <b>Jump</b> button to jump.</li>
+<li>Jump over cones, boxes and bins. If Cat bumps one, she tumbles off, then hops back on. Nobody gets hurt!</li>
+<li>Collect the shiny ⭐ stars.</li>
+<li>Skate all the way to the house to get home to the little girl and win!</li>
+<li>Press <b>P</b> or the Pause button to pause.</li>
+</ul></div>
+</div>
+<script>
+const cv=document.getElementById('c'),cx=cv.getContext('2d'),$=id=>document.getElementById(id);
+const W=800,H=400,G=330,LX=150,LEN=9000,SPD=240,GRAV=1900,JV=-760;
+let mode='start',dist,cat,obs,stars,pops,starN,bumps,nextOb,nextSt,last=0,t=0,msg='',msgT=0;
+const KINDS=['cone','box','bin'],SIZE={cone:[34,42],box:[46,40],bin:[40,54]};
+function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;cx.setTransform(cv.width/W,0,0,cv.height/H,0,0)}
+function reset(){dist=0;cat={y:G,vy:0,air:false,fall:0,spin:0};obs=[];stars=[];pops=[];starN=0;bumps=0;nextOb=500;nextSt=300;msg='';msgT=0}
+function say(s,sec=2){msg=s;msgT=sec}
+function jump(){if(mode!=='run'||cat.fall>0||cat.air)return;cat.vy=JV;cat.air=true}
+function spawn(){
+  if(dist+W>nextOb&&nextOb<LEN-500){const k=KINDS[Math.random()*3|0];obs.push({k,x:nextOb,w:SIZE[k][0],h:SIZE[k][1]});nextOb+=380+Math.random()*420}
+  if(dist+W>nextSt&&nextSt<LEN-300){const hi=Math.random()<.5;stars.push({x:nextSt,y:hi?G-150:G-40});if(Math.random()<.5)stars.push({x:nextSt+50,y:hi?G-150:G-40});nextSt+=260+Math.random()*300}
+}
+function update(dt){
+  t+=dt;if(msgT>0)msgT-=dt;
+  if(mode==='home'){cat.homeT+=dt;if(cat.homeT>1.6&&$('winO').hidden){$('winT').textContent=`Cat collected ${starN} star${starN==1?'':'s'}! ⭐`;$('winO').hidden=false}return}
+  if(mode!=='run')return;
+  let sp=SPD;
+  if(cat.fall>0){cat.fall-=dt;sp=0;if(cat.fall<=0)say('Back on the board! 🛹',1.2)}
+  dist+=sp*dt;
+  if(cat.air){cat.vy+=GRAV*dt;cat.y+=cat.vy*dt;if(cat.y>=G){cat.y=G;cat.vy=0;cat.air=false}}
+  spawn();
+  const cx0=dist+LX-22,cx1=dist+LX+22;
+  for(const o of obs){if(o.hit)continue;if(cx1>o.x&&cx0<o.x+o.w&&cat.y>G-o.h+6){o.hit=true;bumps++;cat.fall=1.1;cat.air=false;cat.y=G;say('Oopsie! Cat tumbled off! 🙀',1.2)}}
+  for(const s of stars){if(s.got)continue;if(Math.abs(s.x-(dist+LX))<34&&Math.abs(s.y-(cat.y-35))<44){s.got=true;starN++;pops.push({x:s.x,y:s.y,t:0})}}
+  pops.forEach(p=>p.t+=dt);pops=pops.filter(p=>p.t<.6);
+  obs=obs.filter(o=>o.x>dist-100);stars=stars.filter(s=>s.x>dist-100&&!s.got);
+  if(dist>=LEN){dist=LEN;mode='home';cat.homeT=0;say('Home sweet home! 🏠',3)}
+}
+// ---------- drawing ----------
+function rr(x,y,w,h,r,f){cx.beginPath();cx.roundRect(x,y,w,h,r);cx.fillStyle=f;cx.fill()}
+function circ(x,y,r,f){cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle=f;cx.fill()}
+function drawBg(){
+  const g=cx.createLinearGradient(0,0,0,G);g.addColorStop(0,'#8fd3ff');g.addColorStop(1,'#d8f1ff');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  circ(700,60,30,'#ffe066');
+  for(let i=0;i<4;i++){const x=((i*260-dist*.1)%1040+1040)%1040-120,y=50+(i%2)*40;circ(x,y,22,'#fff');circ(x+24,y-8,26,'#fff');circ(x+50,y,22,'#fff')}
+  // houses far away
+  const cols=['#ffb3c7','#ffd59e','#b8e6b0','#c9b8ff'];
+  for(let i=0;i<6;i++){const x=((i*170-dist*.35)%1020+1020)%1020-120;rr(x,G-110-(i%3)*15,110,120,6,cols[i%4]);cx.fillStyle='#e0675b';cx.beginPath();cx.moveTo(x-8,G-110-(i%3)*15);cx.lineTo(x+55,G-150-(i%3)*15);cx.lineTo(x+118,G-110-(i%3)*15);cx.fill();rr(x+20,G-85-(i%3)*15,24,22,3,'#fff8');rr(x+66,G-85-(i%3)*15,24,22,3,'#fff8')}
+  // pavement
+  cx.fillStyle='#b9c2cc';cx.fillRect(0,G,W,H-G);cx.fillStyle='#9aa5b1';for(let i=0;i<10;i++){const x=((i*100-dist)%1000+1000)%1000-100;cx.fillRect(x,G,3,H-G)}
+  cx.fillStyle='#7ac46b';cx.fillRect(0,G-4,W,6);
+}
+function drawObs(o){
+  const x=o.x-dist,y=G;
+  if(o.k==='cone'){cx.fillStyle='#ff7a1a';cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+o.w/2,y-o.h);cx.lineTo(x+o.w,y);cx.fill();cx.fillStyle='#fff';cx.fillRect(x+9,y-22,o.w-18,6);rr(x-4,y-5,o.w+8,6,2,'#e05e00')}
+  if(o.k==='box'){rr(x,y-o.h,o.w,o.h,3,'#d39a5b');cx.fillStyle='#b87b3e';cx.fillRect(x+o.w/2-4,y-o.h,8,o.h);cx.fillStyle='#0003';cx.fillRect(x,y-o.h,o.w,4)}
+  if(o.k==='bin'){rr(x+3,y-o.h+8,o.w-6,o.h-8,5,'#3aa76d');rr(x,y-o.h,o.w,10,4,'#2c8a58');cx.fillStyle='#fff6';cx.fillRect(x+10,y-o.h+16,4,o.h-24);cx.fillRect(x+22,y-o.h+16,4,o.h-24)}
+}
+function drawStar(x,y,r,f){cx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;cx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}cx.closePath();cx.fillStyle=f;cx.fill();cx.strokeStyle='#e6a800';cx.lineWidth=2;cx.stroke()}
+function drawHome(){
+  const x=LEN+LX+60-dist;if(x>W+200)return;
+  rr(x,G-170,190,170,8,'#ffc6dc');cx.fillStyle='#e0675b';cx.beginPath();cx.moveTo(x-14,G-170);cx.lineTo(x+95,G-240);cx.lineTo(x+204,G-170);cx.fill();
+  rr(x+75,G-80,44,80,6,'#9b5de5');circ(x+110,G-40,4,'#ffe066');rr(x+18,G-140,44,38,4,'#fff');rr(x+128,G-140,44,38,4,'#fff');
+  cx.fillStyle='#1d2b4a';cx.font='bold 20px Fredoka,sans-serif';cx.textAlign='center';cx.fillText('🏠 Home',x+95,G-185);
+  drawGirl(x+40,G,mode==='home');
+}
+function drawGirl(x,y,wave){
+  rr(x-6,y-28,5,28,2,'#f2c29b');rr(x+3,y-28,5,28,2,'#f2c29b');
+  cx.fillStyle='#ff6fa8';cx.beginPath();cx.moveTo(x-16,y-26);cx.lineTo(x+1,y-70);cx.lineTo(x+18,y-26);cx.fill();
+  circ(x+1,y-82,15,'#f2c29b');cx.fillStyle='#7a4a1e';cx.beginPath();cx.arc(x+1,y-86,16,Math.PI,0);cx.fill();circ(x-15,y-78,6,'#7a4a1e');circ(x+17,y-78,6,'#7a4a1e');
+  circ(x-4,y-82,2,'#1d2b4a');circ(x+6,y-82,2,'#1d2b4a');cx.strokeStyle='#1d2b4a';cx.lineWidth=2;cx.beginPath();cx.arc(x+1,y-77,4,.2,Math.PI-.2);cx.stroke();
+  const a=wave?Math.sin(t*10)*.5:0;cx.save();cx.translate(x+10,y-62);cx.rotate(-1.2+a);rr(0,-2,24,5,2,'#f2c29b');cx.restore();
+  cx.save();cx.translate(x-8,y-62);cx.rotate(wave?-2:2.2);rr(0,-2,22,5,2,'#f2c29b');cx.restore();
+}
+function drawCat(){
+  let x=LX,y=cat.y;
+  if(mode==='home'){x=LX+Math.min(cat.homeT,1)*30}
+  // skateboard
+  const fell=cat.fall>0,bx=fell?x+40:x,by=fell?G:y;
+  rr(bx-34,by-16,68,8,4,'#ff6fa8');for(const wx of[-22,22]){circ(bx+wx,by-4,6,'#333');circ(bx+wx,by-4,2,'#ccc')}
+  cx.save();
+  if(fell){cx.translate(x-20,G);cx.rotate(-.25)}else{cx.translate(x,y-16);if(!cat.air)cx.translate(0,Math.sin(t*14)*1.2)}
+  const o='#ffa94d',d='#e8842a';
+  // tail
+  cx.strokeStyle=o;cx.lineWidth=7;cx.lineCap='round';cx.beginPath();cx.moveTo(-22,-18);cx.quadraticCurveTo(-44,-30,-36,-52+Math.sin(t*6)*4);cx.stroke();
+  // body + legs
+  rr(-26,-36,46,26,13,o);rr(-20,-14,8,14,4,d);rr(10,-14,8,14,4,d);
+  cx.fillStyle=d;cx.fillRect(-10,-35,4,14);cx.fillRect(0,-35,4,14);
+  // head
+  circ(22,-46,17,o);cx.fillStyle=o;cx.beginPath();cx.moveTo(8,-56);cx.lineTo(10,-74);cx.lineTo(22,-60);cx.fill();cx.beginPath();cx.moveTo(24,-60);cx.lineTo(34,-74);cx.lineTo(37,-54);cx.fill();
+  cx.fillStyle='#ffc1d6';cx.beginPath();cx.moveTo(12,-58);cx.lineTo(13,-68);cx.lineTo(19,-60);cx.fill();
+  if(fell){cx.strokeStyle='#1d2b4a';cx.lineWidth=1.5;for(const ex of[20,31]){cx.beginPath();for(let a=0;a<12;a+=.5)cx.lineTo(ex+Math.cos(a+t*8)*a*.35,-48+Math.sin(a+t*8)*a*.35);cx.stroke()}}
+  else{circ(20,-48,3,'#1d2b4a');circ(31,-48,3,'#1d2b4a');circ(21,-49,1,'#fff');circ(32,-49,1,'#fff')}
+  circ(36,-42,2.5,'#ff6fa8');cx.strokeStyle='#1d2b4a';cx.lineWidth=1;cx.beginPath();cx.moveTo(36,-40);cx.lineTo(48,-42);cx.moveTo(36,-39);cx.lineTo(48,-36);cx.stroke();
+  cx.restore();
+  if(fell)for(let i=0;i<3;i++){const a=t*4+i*2.1;drawStar(x-10+Math.cos(a)*26,G-60+Math.sin(a)*8,7,'#ffe066')}
+  if(mode==='home'&&cat.homeT>.8){cx.font='28px sans-serif';cx.textAlign='center';cx.fillText('💖',x+60,G-110-Math.sin(t*4)*6)}
+}
+function draw(){
+  drawBg();drawHome();
+  for(const o of obs)if(o.x-dist<W+20)drawObs(o);
+  for(const s of stars)if(s.x-dist<W+20)drawStar(s.x-dist,s.y+Math.sin(t*3+s.x)*4,15,'#ffe066');
+  for(const p of pops){cx.globalAlpha=1-p.t/.6;cx.fillStyle='#e6a800';cx.font='bold 22px Fredoka,sans-serif';cx.textAlign='center';cx.fillText('+1',p.x-dist,p.y-p.t*50);cx.globalAlpha=1}
+  drawCat();
+  // top bar: stars and the road home
+  rr(12,12,130,40,20,'#fffc');drawStar(36,32,12,'#ffe066');cx.fillStyle='#1d2b4a';cx.font='bold 24px Fredoka,sans-serif';cx.textAlign='left';cx.fillText(starN,56,41);
+  rr(170,22,560,14,7,'#fff9');rr(170,22,560*Math.min(dist/LEN,1),14,7,'#ff6fa8');cx.font='22px sans-serif';cx.textAlign='center';cx.fillText('🐱',170+560*Math.min(dist/LEN,1),30+8);cx.fillText('🏠',748,38);
+  if(msgT>0){cx.font='bold 28px Fredoka,sans-serif';cx.textAlign='center';cx.lineWidth=6;cx.strokeStyle='#fff';cx.strokeText(msg,W/2,110);cx.fillStyle='#1d2b4a';cx.fillText(msg,W/2,110)}
+}
+function loop(ts){const dt=Math.min((ts-last)/1000||0,.05);last=ts;if(mode!=='pause')update(dt);draw();requestAnimationFrame(loop)}
+function start(){reset();mode='run';$('startO').hidden=true;$('winO').hidden=true;say('Go, Cat, go! 🛹',1.5)}
+function pause(){if(mode==='run'){mode='pause';$('pauseO').hidden=false}else if(mode==='pause'){mode='run';$('pauseO').hidden=true}}
+$('go').onclick=e=>{e.stopPropagation();start()};$('again').onclick=e=>{e.stopPropagation();start()};
+$('stage').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(mode==='pause')pause();else jump()});
+$('jumpB').onclick=jump;$('pauseB').onclick=pause;
+addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();if(mode==='start')start();else jump()}if(e.code==='KeyP')pause()});
+addEventListener('resize',resize);
+resize();reset();draw();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
