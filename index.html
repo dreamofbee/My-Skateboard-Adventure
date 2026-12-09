@@ -33,7 +33,8 @@ h1 span{color:var(--pink)}
 .over .step{display:flex;flex-direction:column;align-items:center;gap:12px}.over .step[hidden]{display:none}
 @media(max-width:600px){.over{gap:6px;padding:8px}.over .step{gap:6px}.over h2{font-size:18px}.over p{font-size:13px}.pick{gap:6px}.pick .btn{font-size:13px;padding:6px 10px;box-shadow:0 3px 0 #c2407a}.pick .btn small{display:none}}
 .hbar{position:absolute;left:0;right:0;top:12%;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.hbar[hidden]{display:none}
-@media(max-width:600px){.hbar{top:11%;gap:6px}.hbar .btn{font-size:12px;padding:4px 10px}}
+.arr{position:absolute;top:50%;left:8px;transform:translateY(-50%);font-size:24px;padding:8px 14px}.arr[hidden]{display:none}#nextR{left:auto}.arr:active{transform:translateY(calc(-50% + 3px))}
+@media(max-width:600px){.hbar{top:11%;gap:6px}.hbar .btn.sm{font-size:12px;padding:3px 10px}.btn.sm.arr{font-size:13px;padding:6px 9px}}
 .card{background:var(--card);border-radius:20px;padding:14px 22px;margin-top:18px}
 .card h2{margin:0 0 6px;font-size:24px}
 .card ul{margin:0;padding-left:22px}
@@ -60,6 +61,7 @@ h1 span{color:var(--pink)}
 </div>
 <div class="over" id="winO" hidden><h2>🏠 Cat is home! 💖</h2><p id="winT"></p><div class="pick"><button class="btn" id="inB">🏠 Go inside</button><button class="btn" id="again">🛹 Another adventure</button></div></div>
 <div class="hbar" id="hbar" hidden><button class="btn sm" id="kitB">🐱 Have kittens</button><button class="btn sm" id="advB">🛹 New adventure</button></div>
+<button class="btn sm arr" id="prevR" hidden aria-label="Room to the left">◀</button><button class="btn sm arr" id="nextR" hidden aria-label="Room to the right" style="right:8px">▶</button>
 <div class="over" id="pauseO" hidden><h2>⏸️ Paused</h2><p>Tap or press P to keep skating</p></div>
 </div></div>
 <div class="row"><button class="btn" id="jumpB">⬆️ Jump</button><button class="btn sm" id="pauseB">⏸️ Pause</button></div>
@@ -73,7 +75,7 @@ h1 span{color:var(--pink)}
 <li>Collect the shiny ⭐ stars.</li>
 <li>At the end of every trip, skate all the way to the house to get home to the little girl and win!</li>
 <li>When Cat gets home, you can <b>go inside</b> the little girl's house or go on <b>another adventure</b>. You can also go to the house from the start screen.</li>
-<li>Inside the house, tap things to explore: the food bowl, the cat bed, the little girl and the sofa.</li>
+<li>Inside the house, use the ◀ ▶ arrows to go to the <b>living room</b>, <b>kitchen</b>, <b>dining room</b> and <b>bedroom</b>. Tap things to explore! In the bedroom Cat has her own cute little basket to sleep in. 💤</li>
 <li>In the house, Cat can <b>have kittens</b> whenever you want! The little girl helps look after them. When you go on an adventure you can take them in a basket on Cat's back, with a little cloth on top, or leave them safe with the little girl.</li>
 <li>Press <b>P</b> or the Pause button to pause.</li>
 </ul></div>
@@ -96,7 +98,7 @@ const SIZE={cone:[34,42],box:[46,40],bin:[40,54],castle:[48,44],bucket:[32,34],b
 const TRK=[,{n:'Kickflip',p:2},{n:'360 Spin',p:5},{n:'Super Backflip',p:10}],TT=.3; // tricks: the cooler, the more stars
 try{kits=+localStorage.getItem('skatecat-kittens')||0}catch(e){}
 const KCOL=['#ffa94d','#b8b8c8','#fff1dc','#5a5a6a','#ffd08a','#e8e8e8'];
-const SPOTS=[{x:150,s:()=>'Yum! Cat eats some fishy biscuits 🐟'},{x:340,s:()=>kits?'Cat cuddles her kittens 💤':'A cosy cat bed. Zzz 💤'},{x:480,s:()=>'The little girl gives Cat a big cuddle 💖'},{x:650,s:()=>'Boing! Cat bounces on the sofa 🛋️'}];
+let rm=0,sleepT=0;const RNAMES=['Living room','Kitchen','Dining room','Bedroom'],REMO=['🛋️','🍳','🍽️','🛏️'];
 const worldAt=d=>TRIPS[trip].w[Math.min(Math.max(0,Math.floor(d/SEG)),TRIPS[trip].w.length-1)];
 function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;cx.setTransform(cv.width/W,0,0,cv.height/H,0,0)}
 function reset(){SEG=TRIPS[trip].seg;LEN=SEG*TRIPS[trip].w.length;wNow=worldAt(0);dist=0;cat={y:G,vy:0,air:false,fall:0,trick:null,plaster:false};obs=[];stars=[];pops=[];starN=0;bumps=0;nextOb=500;nextSt=300;msg='';msgT=0}
@@ -119,7 +121,7 @@ function spawn(){
 function update(dt){
   t+=dt;if(msgT>0)msgT-=dt;
   if(mode==='home'){cat.homeT+=dt;if(cat.homeT>1.6&&$('winO').hidden){$('winT').textContent=`${trip==='park'?'What a fun day at the skate park! ':trip==='worlds'?'What an adventure through loads of worlds! ':''}Cat collected ${starN} star${starN==1?'':'s'}! ⭐`;$('winO').hidden=false}return}
-  if(mode==='house'){const d=htx-hx;hx+=Math.sign(d)*Math.min(Math.abs(d),260*dt);if(hGo&&Math.abs(d)<2){say(hGo.s(),2.2);hGo=null}return}
+  if(mode==='house'){const d=htx-hx;if(sleepT>0)sleepT-=dt;hx+=Math.sign(d)*Math.min(Math.abs(d),260*dt);if(hGo&&Math.abs(d)<2){say(hGo.s(),2.2);hGo=null}return}
   if(mode!=='run')return;
   let sp=BOARDS[board].sp;
   const w=worldAt(dist);if(w!==wNow){wNow=w;say(`Welcome to ${WORLDS[w].name}! ${WORLDS[w].e}`,2.2)}
@@ -219,6 +221,7 @@ function drawCat(){
   circ(22,-46,17,o);cx.fillStyle=o;cx.beginPath();cx.moveTo(8,-56);cx.lineTo(10,-74);cx.lineTo(22,-60);cx.fill();cx.beginPath();cx.moveTo(24,-60);cx.lineTo(34,-74);cx.lineTo(37,-54);cx.fill();
   cx.fillStyle='#ffc1d6';cx.beginPath();cx.moveTo(12,-58);cx.lineTo(13,-68);cx.lineTo(19,-60);cx.fill();
   if(fell){cx.strokeStyle='#1d2b4a';cx.lineWidth=1.5;for(const ex of[20,31]){cx.beginPath();for(let a=0;a<12;a+=.5)cx.lineTo(ex+Math.cos(a+t*8)*a*.35,-48+Math.sin(a+t*8)*a*.35);cx.stroke()}}
+  else if(inH&&sleepT>0){cx.strokeStyle='#1d2b4a';cx.lineWidth=2;for(const ex of[20,31]){cx.beginPath();cx.arc(ex,-49,3,.2,Math.PI-.2);cx.stroke()}}
   else{circ(20,-48,3,'#1d2b4a');circ(31,-48,3,'#1d2b4a');circ(21,-49,1,'#fff');circ(32,-49,1,'#fff')}
   circ(36,-42,2.5,'#ff6fa8');cx.strokeStyle='#1d2b4a';cx.lineWidth=1;cx.beginPath();cx.moveTo(36,-40);cx.lineTo(48,-42);cx.moveTo(36,-39);cx.lineTo(48,-36);cx.stroke();
   if(takeKits&&kits&&!inH){rr(-26,-64,28,30,5,'#c98b4a');cx.strokeStyle='#a46a32';cx.lineWidth=2;for(let i=1;i<4;i++){cx.beginPath();cx.moveTo(-26,-64+i*7.5);cx.lineTo(2,-64+i*7.5);cx.stroke()}
@@ -226,26 +229,45 @@ function drawCat(){
     rr(-29,-70,34,9,4,'#ff9fc8');cx.fillStyle='#fff';for(let i=0;i<4;i++)cx.fillRect(-26+i*8,-68,4,4)}
   if(cat.plaster){cx.save();cx.translate(16,-60);cx.rotate(-.5);rr(-9,-4,18,8,3,'#ffd9b0');cx.fillStyle='#e8b07a';cx.fillRect(-2,-2,4,4);cx.restore()}
   cx.restore();cx.restore();
+  if(inH&&sleepT>0){cx.fillStyle='#7a5ad8';cx.font='bold 20px Fredoka,sans-serif';cx.textAlign='center';for(let i=0;i<3;i++)cx.fillText('z',x+40+i*12,y-80-i*14-((t*20)%10))}
   if(fell)for(let i=0;i<3;i++){const a=t*4+i*2.1;drawStar(x-10+Math.cos(a)*26,G-60+Math.sin(a)*8,7,'#ffe066')}
   if(mode==='home'&&cat.homeT>.8){cx.font='28px sans-serif';cx.textAlign='center';cx.fillText('💖',x+60,G-110-Math.sin(t*4)*6)}
 }
 function drawKitten(x,y,c,s=1){cx.save();cx.translate(x,y);cx.scale(s,s);rr(-12,-16,24,16,8,c);circ(8,-20,9,c);cx.fillStyle=c;cx.beginPath();cx.moveTo(1,-25);cx.lineTo(2,-34);cx.lineTo(8,-28);cx.moveTo(9,-28);cx.lineTo(15,-34);cx.lineTo(16,-24);cx.fill();
   circ(5,-21,1.8,'#1d2b4a');circ(11,-21,1.8,'#1d2b4a');circ(14,-17,1.5,'#ff6fa8');cx.strokeStyle=c;cx.lineWidth=4;cx.lineCap='round';cx.beginPath();cx.moveTo(-11,-6);cx.quadraticCurveTo(-22,-10,-18,-22+Math.sin(t*5+x)*3);cx.stroke();cx.restore()}
-function drawRoom(){
-  cx.fillStyle='#ffe3ee';cx.fillRect(0,0,W,H);cx.fillStyle='#ffd0e2';for(let i=0;i<14;i++)for(let j=0;j<6;j++)circ(30+i*60+(j%2)*30,30+j*50,5,'#ffd0e2');
-  rr(60,60,180,130,10,'#fff');rr(70,70,160,110,6,'#8fd3ff');circ(200,100,16,'#ffe066');cx.fillStyle='#fff';circ(110,120,14,'#fff');circ(128,114,17,'#fff');circ(146,120,14,'#fff');cx.fillStyle='#fff';cx.fillRect(147,70,6,110);cx.fillRect(70,122,160,6);
-  rr(52,52,26,150,8,'#ff9fc8');rr(222,52,26,150,8,'#ff9fc8');
+// the rooms in the little girl's house: each spot is something to tap. o = where Cat stands
+const ROOMS=[
+ {wall:'#ffe3ee',dot:'#ffd0e2',girl:480,spots:[{x:340,o:230,s:()=>kits?'Cat cuddles her kittens 💕':'The kittens\' bed. It\'s empty for now!'},{x:480,o:420,s:()=>'The little girl gives Cat a big cuddle 💖'},{x:650,o:590,s:()=>'Boing! Cat bounces on the sofa 🛋️'}],
+  draw(){win(60);cx.fillStyle='#b98cff';cx.beginPath();cx.ellipse(400,G+30,230,26,0,0,7);cx.fill();
+   cx.fillStyle='#ff9fc8';cx.beginPath();cx.ellipse(340,G+4,62,22,0,0,7);cx.fill();cx.fillStyle='#ffd0e2';cx.beginPath();cx.ellipse(340,G,48,13,0,0,7);cx.fill();
+   for(let i=0;i<kits;i++)drawKitten(300+(i%3)*30+(i>2?15:0),G+4-(i>2?14:0),KCOL[i],.9);
+   rr(570,G-110,180,70,20,'#4d96ff');rr(555,G-60,210,50,16,'#3a7fe0');rr(545,G-85,34,80,14,'#3a7fe0');rr(741,G-85,34,80,14,'#3a7fe0');rr(600,G-90,50,34,10,'#ffd23f')}},
+ {wall:'#e3f6ff',dot:'#cdeeff',girl:600,spots:[{x:150,o:110,s:()=>'Yum! Cat eats some fishy biscuits 🐟'},{x:330,o:270,s:()=>'Cat gets a little bowl of milk from the fridge 🥛'},{x:500,o:440,s:()=>'Something yummy is cooking! 🍲'}],
+  draw(){for(let i=0;i<8;i++)for(let j=0;j<3;j++)rr(380+i*50,70+j*40,46,36,3,(i+j)%2?'#fff':'#bfe8ff');
+   rr(270,G-200,110,200,10,'#f4f8ff');cx.fillStyle='#d5e0ee';cx.fillRect(270,G-130,110,3);rr(360,G-185,6,40,3,'#9aa5b1');rr(360,G-115,6,50,3,'#9aa5b1');
+   rr(430,G-110,150,110,6,'#fff');rr(445,G-80,120,60,6,'#3a3f4a');rr(450,G-75,110,50,4,'#ffb347');for(const kx of[460,520])rr(kx,G-118,40,8,4,'#3a3f4a');rr(470,G-140,60,26,8,'#ff6f6f');rr(462,G-144,76,8,4,'#e05555');
+   cx.fillStyle='#fff8';cx.font='22px sans-serif';cx.textAlign='center';cx.fillText('♨',500,G-150-Math.sin(t*3)*4);
+   rr(580,G-110,200,110,6,'#ffd59e');rr(580,G-118,200,12,4,'#c98b4a');
+   rr(120,G-8,60,22,10,'#4d96ff');circ(140,G-6,6,'#c98b4a');circ(158,G-7,6,'#c98b4a');cx.font='14px Fredoka,sans-serif';cx.fillText('🐟',150,G-20)}},
+ {wall:'#fff3d6',dot:'#ffe7b0',girl:640,spots:[{x:205,o:120,s:()=>'A picture of Cat and the little girl 🖼️'},{x:560,o:470,s:()=>'Cat hops on a chair. Dinner time! 🍽️'},{x:420,o:330,s:()=>'A big yummy cake! 🎂'}],
+  draw(){rr(150,70,110,80,6,'#c98b4a');rr(160,80,90,60,4,'#bfe8ff');circ(185,118,12,'#ffa94d');circ(220,108,14,'#f2c29b');cx.fillStyle='#7a4a1e';cx.beginPath();cx.arc(220,104,14,Math.PI,0);cx.fill();
+   cx.strokeStyle='#c98b4a';cx.lineWidth=3;cx.beginPath();cx.moveTo(400,0);cx.lineTo(400,60);cx.stroke();cx.fillStyle='#ffd23f';cx.beginPath();cx.moveTo(370,90);cx.lineTo(400,58);cx.lineTo(430,90);cx.fill();circ(400,94,8,'#fff6b0');
+   for(const ch of[260,540]){rr(ch,G-120,12,120,4,'#a46a32');rr(ch-(ch<400?0:30),G-55,42,10,4,'#c98b4a');rr(ch+(ch<400?30:-30),G-55,12,55,3,'#a46a32')}
+   rr(290,G-80,240,16,6,'#ff9fc8');cx.fillStyle='#fff';for(let i=0;i<8;i++)cx.fillRect(292+i*30,G-80,14,16);rr(310,G-64,12,64,3,'#a46a32');rr(498,G-64,12,64,3,'#a46a32');
+   rr(380,G-120,80,40,8,'#ffc1d6');rr(380,G-120,80,12,6,'#ff6fa8');for(let i=0;i<3;i++){rr(398+i*20,G-136,4,16,2,'#4d96ff');circ(400+i*20,G-140,3,'#ffb347')}
+   circ(330,G-86,10,'#fff');circ(490,G-86,10,'#fff')}},
+ {wall:'#efe3ff',dot:'#e0ccff',girl:320,spots:[{x:150,o:150,s:()=>{sleepT=3;return'Cat curls up in her cute little basket. Zzz 💤'}},{x:470,o:400,s:()=>'Boing boing! The little girl\'s bed is so bouncy 🛏️'},{x:700,o:640,s:()=>'Cat plays with a ball of wool 🧶'}],
+  draw(){win(260);
+   rr(380,G-90,260,60,14,'#fff');rr(380,G-64,260,40,10,'#ff9fc8');rr(370,G-140,20,140,6,'#c98b4a');rr(630,G-110,20,110,6,'#c98b4a');rr(395,G-100,70,30,12,'#fff');rr(380,G-24,260,8,3,'#c98b4a');
+   rr(660,G-70,100,70,8,'#4d96ff');rr(655,G-78,110,14,6,'#3a7fe0');circ(700,G-86,12,'#ff6f6f');circ(730,G-84,10,'#ffd23f');
+   cx.fillStyle='#c98b4a';cx.beginPath();cx.ellipse(150,G,70,30,0,0,Math.PI);cx.fill();rr(80,G-16,140,18,9,'#c98b4a');cx.strokeStyle='#a46a32';cx.lineWidth=2;for(let i=0;i<6;i++){cx.beginPath();cx.moveTo(90+i*22,G-14);cx.lineTo(90+i*22,G+20);cx.stroke()}
+   cx.fillStyle='#ffd0e2';cx.beginPath();cx.ellipse(150,G-12,58,10,0,0,7);cx.fill();circ(84,G-14,9,'#ff6fa8');circ(98,G-14,6,'#ff6fa8');circ(70,G-14,6,'#ff6fa8')}}];
+function win(x){rr(x,60,180,130,10,'#fff');rr(x+10,70,160,110,6,'#8fd3ff');circ(x+140,100,16,'#ffe066');circ(x+50,120,14,'#fff');circ(x+68,114,17,'#fff');circ(x+86,120,14,'#fff');cx.fillStyle='#fff';cx.fillRect(x+87,70,6,110);cx.fillRect(x+10,122,160,6);rr(x-8,52,26,150,8,'#ff9fc8');rr(x+162,52,26,150,8,'#ff9fc8')}
+function drawRoom(){const R=ROOMS[rm];
+  cx.fillStyle=R.wall;cx.fillRect(0,0,W,H);for(let i=0;i<14;i++)for(let j=0;j<6;j++)circ(30+i*60+(j%2)*30,30+j*50,5,R.dot);
   cx.fillStyle='#d9a066';cx.fillRect(0,G,W,H-G);cx.fillStyle='#c48d55';for(let i=0;i<9;i++)cx.fillRect(i*100,G,3,H-G);
-  cx.fillStyle='#b98cff';cx.beginPath();cx.ellipse(400,G+30,230,26,0,0,7);cx.fill();
-  // food bowl
-  rr(120,G-8,60,22,10,'#4d96ff');circ(140,G-6,6,'#c98b4a');circ(158,G-7,6,'#c98b4a');cx.fillStyle='#1d2b4a';cx.font='14px Fredoka,sans-serif';cx.textAlign='center';cx.fillText('🐟',150,G-20);
-  // cat bed with kittens
-  cx.fillStyle='#ff9fc8';cx.beginPath();cx.ellipse(340,G+4,62,22,0,0,7);cx.fill();cx.fillStyle='#ffd0e2';cx.beginPath();cx.ellipse(340,G,48,13,0,0,7);cx.fill();
-  for(let i=0;i<kits;i++)drawKitten(300+(i%3)*30+(i>2?15:0),G+4-(i>2?14:0),KCOL[i],.9);
-  // sofa
-  rr(570,G-110,180,70,20,'#4d96ff');rr(555,G-60,210,50,16,'#3a7fe0');rr(545,G-85,34,80,14,'#3a7fe0');rr(741,G-85,34,80,14,'#3a7fe0');rr(600,G-90,50,34,10,'#ffd23f');
-  drawGirl(480,G+14,!!hGo||msgT>0);
-  cx.fillStyle='#1d2b4a';cx.font='bold 22px Fredoka,sans-serif';cx.textAlign='center';cx.fillText("🏠 The little girl's house"+(kits?`  ·  🐱 ${kits} kitten${kits>1?'s':''}`:''),W/2,34);
+  R.draw();drawGirl(R.girl,G+14,!!hGo||msgT>0);
+  cx.fillStyle='#1d2b4a';cx.font='bold 22px Fredoka,sans-serif';cx.textAlign='center';cx.fillText(`${REMO[rm]} ${RNAMES[rm]}`+(kits?`  ·  🐱 ${kits} kitten${kits>1?'s':''}`:''),W/2,34);
 }
 function draw(){
   if(mode==='house'){drawRoom();drawCat();if(msgT>0){cx.font='bold 26px Fredoka,sans-serif';cx.textAlign='center';cx.lineWidth=6;cx.strokeStyle='#fff';cx.strokeText(msg,W/2,150);cx.fillStyle='#1d2b4a';cx.fillText(msg,W/2,150)}return}
@@ -261,11 +283,13 @@ function draw(){
 }
 function loop(ts){const dt=Math.min((ts-last)/1000||0,.05);last=ts;if(mode!=='pause')update(dt);draw();requestAnimationFrame(loop)}
 function start(tp){if(tp==='park'){$('boardS').hidden=true;$('tripS').hidden=true;$('realS').hidden=false;return}if(tp==='go-park')tp='park';else real=false;if(!kits)takeKits=false;trip=tp;reset();mode='run';$('startO').hidden=true;$('winO').hidden=true;say(`Off to ${WORLDS[TRIPS[trip].w[0]].name}! 🛹`,1.8)}
-function menu(){mode='start';reset();$('winO').hidden=true;$('hbar').hidden=true;$('startO').hidden=false;$('boardS').hidden=!!kits;$('kitS').hidden=!kits;$('tripS').hidden=true;$('realS').hidden=true}
-function house(){mode='house';hx=htx=200;hGo=null;$('winO').hidden=true;$('startO').hidden=true;$('hbar').hidden=false;say(kits?'Home with the kittens! 🐱':'Welcome home! Tap things to explore 🏠',2.4)}
-function haveKits(){if(kits>=6){say('Cat has lots of kittens already! 🐱',2);return}const n=Math.min(6-kits,1+(Math.random()*3|0));kits+=n;try{localStorage.setItem('skatecat-kittens',kits)}catch(e){}htx=230;say(`Cat had ${n} little kitten${n>1?'s':''}! The girl helps look after them 💖`,3)}
-function houseTap(e){const r=cv.getBoundingClientRect(),wx=(e.clientX-r.left)/r.width*W;let b=SPOTS[0];for(const p of SPOTS)if(Math.abs(p.x-wx)<Math.abs(b.x-wx))b=p;htx=b.x-(b===SPOTS[1]?110:60);hGo=b}
+function menu(){mode='start';reset();$('winO').hidden=true;$('hbar').hidden=true;$('prevR').hidden=$('nextR').hidden=true;$('startO').hidden=false;$('boardS').hidden=!!kits;$('kitS').hidden=!kits;$('tripS').hidden=true;$('realS').hidden=true}
+function house(){mode='house';rm=0;hx=htx=200;sleepT=0;hGo=null;$('winO').hidden=true;$('startO').hidden=true;$('hbar').hidden=false;$('prevR').hidden=$('nextR').hidden=false;say(kits?'Home with the kittens! 🐱':'Welcome home! Tap things to explore 🏠',2.4)}
+function haveKits(){if(rm!==0){goRoom(-rm)}if(kits>=6){say('Cat has lots of kittens already! 🐱',2);return}const n=Math.min(6-kits,1+(Math.random()*3|0));kits+=n;try{localStorage.setItem('skatecat-kittens',kits)}catch(e){}htx=230;say(`Cat had ${n} little kitten${n>1?'s':''}! The girl helps look after them 💖`,3)}
+function houseTap(e){const r=cv.getBoundingClientRect(),wx=(e.clientX-r.left)/r.width*W;const sp=ROOMS[rm].spots;let b=sp[0];for(const p of sp)if(Math.abs(p.x-wx)<Math.abs(b.x-wx))b=p;htx=b.o;hGo=b;sleepT=0}
+function goRoom(d){rm=(rm+d+ROOMS.length)%ROOMS.length;hGo=null;sleepT=0;hx=htx=d>0?60:740;say(`${REMO[rm]} The ${RNAMES[rm].toLowerCase()}`,1.5)}
 $('toHouse').onclick=e=>{e.stopPropagation();house()};$('inB').onclick=e=>{e.stopPropagation();house()};
+$('prevR').onclick=e=>{e.stopPropagation();goRoom(-1)};$('nextR').onclick=e=>{e.stopPropagation();goRoom(1)};
 $('kitB').onclick=e=>{e.stopPropagation();haveKits()};$('advB').onclick=e=>{e.stopPropagation();menu()};
 document.querySelectorAll('[data-k]').forEach(b=>b.onclick=e=>{e.stopPropagation();takeKits=b.dataset.k==='1';$('kitS').hidden=true;$('boardS').hidden=false});
 document.querySelectorAll('[data-b]').forEach(b=>b.onclick=e=>{e.stopPropagation();board=b.dataset.b;if(board==='penny')start('park');else if(board==='long')start('worlds');else{$('boardS').hidden=true;$('tripS').hidden=false}});
@@ -275,7 +299,7 @@ function pause(){if(mode==='run'){mode='pause';$('pauseO').hidden=false}else if(
 $('again').onclick=e=>{e.stopPropagation();menu()};
 $('stage').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(mode==='pause')pause();else if(mode==='house')houseTap(e);else jump()});
 $('jumpB').onclick=jump;$('pauseB').onclick=pause;
-addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jump()}if(e.code==='KeyP')pause()});
+addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jump()}if(e.code==='KeyP')pause();if(mode==='house'&&e.code==='ArrowLeft')goRoom(-1);if(mode==='house'&&e.code==='ArrowRight')goRoom(1)});
 addEventListener('resize',resize);
 resize();reset();draw();requestAnimationFrame(loop);
 </script>
