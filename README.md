@@ -9,7 +9,8 @@ Cat is a little kitty on a skateboard. Help her skate all the way home to her li
 Open `index.html` in any web browser (double-click it). No installing needed.
 
 - Tap, click or press **Space** to jump.
-- Jump over cones, boxes and bins, and collect the stars.
+- Pick a board: penny board, skateboard or longboard.
+- Jump over things in the way, ride the ramps at the skate park, and collect the stars.
 - Reach the house at the end to win.
 - Press **P** to pause.
 

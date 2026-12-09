@@ -17,23 +17,31 @@ A browser game designed by Seren, age 7. She comes up with the ideas and you bui
 - Everything is in **one file: `index.html`**, with plain HTML, CSS and JavaScript drawn on a `<canvas>`. No build step, nothing to install. Keep it a single file.
 - The canvas works in a fixed 800×400 world (`W`, `H`), with the ground at `G=330`. Cat skates at `LX`. `dist` is how far along the road she is; the road is `LEN` long and the house is at the end.
 - The main loop is `loop()` → `update(dt)` → `draw()`.
-- `mode` is one of: `start`, `run`, `pause`, `home` (reached the house).
-- Obstacles live in `obs[]` (kinds in `KINDS`, sizes in `SIZE`, drawn by `drawObs()`). Stars live in `stars[]`. `spawn()` places both ahead of Cat.
+- `mode` is one of: `start` (picking a board), `run`, `pause`, `home` (reached the house).
+- `board` is `penny`, `skate` or `long` (see `BOARDS`: length, colour, speed). `trip` is `park`, `journey` or `worlds` (see `TRIPS`: which worlds, and how long each one, `SEG`). `worldAt(d)` says which world a spot on the road is in.
+- `WORLDS` holds each world's name, sky, ground colours and obstacle kinds; `SCENE[world]()` draws its background. A welcome sign stands where each new world starts.
+- Obstacles live in `obs[]` (sizes in `SIZE`, drawn by `drawObs()`). A `ramp` is ridden, not bumped: Cat rides up it and gets launched high, with an arc of stars above it. Stars live in `stars[]`. `spawn()` places both ahead of Cat.
 - Bumping sets `cat.fall` (a short dizzy tumble). The big message in the middle is `say(text, seconds)`.
 - Use the Fredoka font and keep the bright picture-book style.
 
 ## Game rules Seren has decided (keep these unless she changes them)
 
 - The hero is a little kitty called **Cat**, owned by a little girl.
-- Cat skates along, jumps over things in the way (cones, boxes, bins) and collects stars.
+- Cat skates along, jumps over things in the way and collects stars.
+- **Three boards** (picked at the start):
+  - **Penny board** (small, green) → the skate park.
+  - **Standard skateboard** (pink) → you choose: the skate park or a long journey (through the town).
+  - **Longboard** (long, blue, a bit faster) → loads of worlds: town, beach, forest, snowy mountains.
+- **Skate park:** big ramps launch Cat up high to grab stars in the sky. Also cones and rails to jump.
+- Every trip ends at home with the little girl.
 - **How you win:** skate all the way home to the little girl. She waves and there's a heart.
 - Bumping into something: Cat tumbles off, gets dizzy for a moment, and hops back on. You don't lose stars.
 - There's a **Pause** button and the P key.
 
 ## Ideas Seren wants next (not built yet)
 
-- **Cool tricks** on the skateboard.
-- **Three boards:** a penny board (goes to the skate park), a standard skateboard (explore the world or go to the skate park), and a longboard (takes you to loads of worlds to discover).
+- **Cool tricks** on the skateboard: the cooler the trick, the more stars.
+- **Skate park: Practice or For Real.** In For Real you can get hurt, so be careful doing tricks (keep it gentle: check with Seren how).
 
 ## Making and checking a change
 
